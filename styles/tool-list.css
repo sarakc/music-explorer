@@ -1,0 +1,133 @@
+/* Tools' shared list (web/js/tool-list.js): one header row, then rows of
+   ▶ · track · fixes, one line tall where the fixes fit. Quiet by design:
+   detail is on hover. */
+.tool-list { max-width: 1100px; }
+.tool-bar { display: flex; align-items: center; gap: 14px; margin: 0 0 6px; }
+.tool-sp { flex: 1; }
+.tool-filter .tool-n { color: var(--text-faint); margin-left: 4px; }
+.tool-link { font: inherit; font-size: 0.85rem; background: none; border: 0; padding: 0; color: var(--text-dim); cursor: pointer; }
+.tool-link:hover { color: var(--text); }
+.tool-link[hidden] { display: none; }
+.tool-more { position: relative; }
+.tool-more > summary { list-style: none; cursor: pointer; color: var(--text-faint); padding: 0 4px; font-size: 1rem; }
+.tool-more > summary::-webkit-details-marker { display: none; }
+.tool-menu { position: absolute; right: 0; top: 100%; z-index: 20; min-width: 180px; padding: 4px; border-radius: var(--radius); background: var(--bg-raised); box-shadow: 0 8px 24px var(--overlay-soft); border: 1px solid var(--hairline-soft); }
+.tool-menu button { display: block; width: 100%; text-align: left; font: inherit; font-size: 0.85rem; background: none; border: 0; padding: 6px 10px; border-radius: var(--radius-sm); color: var(--text); cursor: pointer; }
+.tool-menu button:hover { background: var(--bg-hover); }
+.tool-state, .tool-note { color: var(--text-faint); font-size: 0.85rem; padding: 18px 8px; }
+.tool-note { padding: 0 8px 6px; font-size: 0.8rem; }
+
+.tool-row { display: grid; grid-template-columns: 32px minmax(150px, 30%) minmax(0, 1fr) 18px; align-items: start; gap: 0 14px; padding: 5px 8px; border-bottom: 1px solid var(--hairline); border-radius: var(--radius-sm); }
+.tool-row:hover, .tool-row.is-focused { background: var(--bg-hover); }
+.tool-dismiss { border: 0; background: none; padding: 0; font: inherit; line-height: 26px; color: var(--text-faint); cursor: pointer; opacity: 0; transition: opacity 150ms, color 150ms; }
+.tool-row:hover .tool-dismiss, .tool-row:focus-within .tool-dismiss { opacity: 1; }
+.tool-dismiss:hover, .tool-dismiss:focus-visible { color: var(--text); }
+.tool-play { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--hairline-soft); background: var(--bg-raised); color: var(--text); font-size: 0.7rem; padding: 0; cursor: pointer; visibility: hidden; }
+.tool-row:hover .tool-play, .tool-row.is-playing .tool-play, .tool-play:focus-visible { visibility: visible; }
+.tool-row.is-playing .tool-play { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tool-row.is-playing .tool-title { color: var(--accent-dim); }
+.tool-track { cursor: pointer; min-width: 0; line-height: 26px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tool-title { font-weight: 400; }
+.tool-row.is-staged .tool-title { font-weight: 500; }
+.tool-sub { color: var(--text-faint); font-size: 0.8rem; margin-left: 4px; }
+.tool-conflict { color: var(--error); }
+.tool-fixes { min-width: 0; padding-top: 3px; }
+.tool-fixes.is-named { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 2px 10px; align-items: baseline; }
+.tool-line { display: flex; flex-wrap: wrap; align-items: baseline; }
+.tool-part { display: contents; }
+.tool-k { font-size: 0.64rem; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--text-faint); }
+.tool-rule { font-size: 0.74rem; color: var(--text-faint); margin-right: 8px; }
+/* A group row (several tracks, one fix): its name unfolds the members, indented under it. */
+.tool-group-name { border: 0; background: none; padding: 0; font: inherit; color: var(--text); text-align: left; }
+.tool-pre { color: var(--text-dim); }
+.tool-fold { line-height: 26px; text-align: center; color: var(--text-faint); font-size: 0.85rem; }
+.tool-row.is-member { padding-left: 28px; }
+.tool-have { font-size: 0.8rem; color: var(--text-dim); margin-right: 8px; }
+
+/* A proposal that is no thing on the map: a grey dashed chip. Coral is the write button's. */
+.tool-chip { position: relative; display: inline-flex; align-items: center; gap: 4px; font: inherit; font-size: 0.78rem; border-radius: 999px; padding: 1px 9px; margin: 0 4px 3px 0; cursor: pointer; border: 1px dashed var(--hairline-soft); background: transparent; color: var(--text-dim); }
+.tool-chip.is-on { border-style: solid; border-color: var(--text-faint); background: var(--bg-hover); color: var(--text); }
+.tool-chip.is-on::before { content: '✓'; font-size: 0.7rem; }
+.tool-chip.is-declined { text-decoration: line-through; border-color: var(--hairline-soft); color: var(--text-faint); }
+/* A proposed tag or label is its map mark (STYLE › proposed): dashed and dim, filled once accepted. */
+.tool-mark, .tool-own { display: inline-flex; align-items: center; gap: 4px; font: inherit; font-size: 0.8rem; margin: 0 10px 3px 0; padding: 1px 0; }
+.tool-mark { border: 0; background: none; color: var(--text-dim); cursor: pointer; }
+.tool-mark.is-on, .tool-own { color: var(--text); }
+.tool-mark:hover .tx { text-decoration: underline; text-decoration-color: var(--hairline-soft); }
+.tool-mark.is-declined { color: var(--text-faint); }
+.tool-mark.is-declined .tx { text-decoration: line-through; }
+.tool-mark.is-declined .kg { opacity: 0.4; }
+.tool-mark:hover .tool-x { display: inline; }
+.tool-mark.is-declined .tool-x { display: none; }
+.tool-chip del { color: var(--accent); }
+.tool-chip ins { text-decoration: none; color: var(--accent-cool); }
+.tool-x { display: none; margin-left: 2px; color: var(--text-faint); }
+.tool-chip:hover .tool-x { display: inline; }
+.tool-chip.is-declined .tool-x { display: none; }
+.tool-x:hover { color: var(--text); }
+.tool-typed { font: inherit; font-size: 0.78rem; border: 0; border-radius: 999px; padding: 1px 9px; margin: 0 4px 3px 0; background: var(--accent-cool-soft); color: var(--accent-cool); cursor: pointer; }
+.tool-box { font: inherit; font-size: 0.78rem; border: 0; border-bottom: 1px dashed var(--hairline-soft); background: transparent; color: var(--text); padding: 1px 2px; width: 104px; margin: 0 10px 3px 2px; }
+.tool-box::placeholder { color: var(--text-faint); }
+.tool-box:focus { outline: none; border-bottom-color: var(--accent-cool); }
+.tool-box.is-invalid { border-bottom-color: var(--error); }
+
+/* Tools › Discogs (identity-tool.js): rows are artists and labels, with no ▶. */
+.tool-list.is-entities .tool-row { grid-template-columns: minmax(150px, 30%) minmax(0, 1fr); }
+.tool-list.is-entities .tool-track { cursor: default; }
+.tool-chip.is-suggested { border-style: solid; }
+.tool-chip.is-none:not(.is-on) { border-color: var(--hairline-soft); color: var(--text-faint); }
+
+/* `N staged · Write` sits at the right of the Tools tab row; Write is the list's one coral. */
+.section-tabs:has(.section-tab-apply) { align-items: flex-end; }
+.section-tab-apply { margin: 0 0 6px auto; font-size: 0.82rem; color: var(--text-dim); }
+.section-tab-apply button { font: inherit; background: none; border: 0; padding: 0; color: var(--accent); font-weight: 600; cursor: pointer; }
+
+@media (max-width: 900px) {
+    .tool-row { grid-template-columns: 30px minmax(0, 1fr) 18px; }
+    .tool-dismiss { grid-column: 3; grid-row: 1; }
+    .tool-fixes { grid-column: 2; padding-top: 0; }
+    .tool-play { visibility: visible; }
+}
+
+/* Tools › Discogs: the name unfolds one evidence line per candidate. */
+.tool-unfold { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+.tool-unfold:hover, .tool-unfold:focus-visible { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.tool-evidence { display: grid; gap: 2px; margin-top: 6px; font-size: 0.8rem; }
+.tool-ev { display: flex; gap: 10px; align-items: baseline; min-width: 0; }
+.tool-ev-name { color: var(--text-dim); flex: none; }
+.tool-ev-owned { color: var(--text); flex: none; }
+.tool-ev-faint { color: var(--text-faint); flex: none; }
+.tool-ev-profile { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Settings › Map sources (similarity-tool.js): name items, switches (STYLE › Switch) and
+   section headings in caps; one Rebuild at the foot while the draft differs. */
+.map-sources { max-width: 880px; padding-bottom: 8px; }
+.map-sources section, .map-sources .ms-engine { margin: 0 0 22px; }
+.ms-k { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--text-faint); margin: 0 0 8px; }
+.ms-engine > summary { cursor: pointer; list-style: none; }
+.ms-engine > summary::-webkit-details-marker { display: none; }
+.ms-bar { margin: 0 0 6px; }
+.ms-folder-name { border: 0; background: none; padding: 3px 0; font: inherit; font-size: 0.85rem; color: var(--text-dim); cursor: pointer; }
+.ms-folder-name:hover { color: var(--text); }
+.ms-folder > .ms-list { padding-left: 16px; }
+.ms-list { display: flex; gap: 10px; align-items: baseline; padding: 2px 0; font-size: 0.85rem; }
+.ms-list[hidden] { display: none; }
+.ms-switch { border: 0; background: none; padding: 0; font: inherit; color: var(--text-dim); cursor: pointer; transition: color 150ms; }
+.ms-switch:hover, .ms-switch:focus-visible { color: var(--text); }
+.ms-switch.is-off { color: var(--text-faint); text-decoration: line-through; }
+.ms-switch:disabled { cursor: default; }
+.ms-state, .ms-n { color: var(--text-faint); font-size: 0.78rem; }
+.ms-tags { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.ms-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 0.85rem; }
+.ms-tag.is-off .kg { opacity: 0.4; }
+.ms-sub { font-size: 0.8rem; color: var(--text-dim); margin: 6px 0 4px; }
+.ms-link { border: 0; background: none; padding: 0; font: inherit; color: var(--text-dim); cursor: pointer; margin-left: 8px; }
+.ms-link:hover { color: var(--text); }
+.ms-history { font-size: 0.8rem; color: var(--text-dim); margin-top: 10px; }
+.ms-number { display: inline-flex; gap: 8px; align-items: center; margin: 6px 0 10px; font-size: 0.85rem; }
+.ms-number input { width: 6em; }
+.ms-empty { color: var(--text-faint); font-size: 0.85rem; }
+.map-sources textarea { width: min(420px, 100%); font: inherit; font-size: 0.85rem; }
+.ms-foot { position: sticky; bottom: 0; padding: 10px 0; background: var(--bg); border-top: 1px solid var(--hairline); font-size: 0.85rem; color: var(--text-dim); }
+.ms-foot[hidden] { display: none; }
+.ms-rebuild { border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: var(--accent); cursor: pointer; }

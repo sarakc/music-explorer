@@ -1,0 +1,115 @@
+/* Info at rest and on hover: an item's form says what it is; its own map colour draws a fine line under it.
+   --c is the item's colour; neutral items fall back to --text-dim. No grey hover box. The name item
+   (.kg, .ik-name) is the same everywhere (Info, the player's Tags, Tools); the rest is Info's. */
+
+.kg { width: 12px; height: 12px; flex: none; transition: transform 150ms; }
+
+/* Name */
+.ik-name { position: relative; display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; padding: 0; font: inherit; color: var(--text); cursor: pointer; }
+.ik-name.is-out { color: var(--text-dim); }
+.ik-name .tx { text-decoration: underline 1.5px transparent; text-underline-offset: 3px; transition: text-decoration-color 150ms; }
+.ik-name:hover .tx, .ik-name:focus-visible .tx, .ik-name:active .tx, .ik-name.hot .tx { text-decoration-color: var(--c, var(--text-dim)); }
+.ik-name:hover .kg, .ik-name:focus-visible .kg, .ik-name:active .kg, .ik-name.hot .kg { transform: scale(1.2); }
+
+/* The Tags control: a track's tags as names, suggestions as dashed rings with a dim word, then Add tag…;
+   × on hover and focus. Proposed: the shape's outline dashed in the item's colour. */
+.tags-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-width: 0; font-size: 12.5px; }
+.tags-ctl .tg { display: inline-flex; align-items: center; gap: 1px; min-width: 0; }
+.tags-ctl .tg.is-proposed .tx { color: var(--text-dim); }
+.tags-ctl .tg-x { border: 0; background: none; padding: 0 2px; font: inherit; font-size: 11.5px; line-height: 1; color: var(--text-faint); cursor: pointer; opacity: 0; transition: opacity 150ms, color 150ms; }
+.tags-ctl .tg:hover .tg-x, .tags-ctl .tg:focus-within .tg-x { opacity: 1; }
+.tags-ctl .tg-x:hover, .tags-ctl .tg-x:focus-visible { color: var(--text); }
+.tags-ctl .tg-add { flex: 1 1 6em; min-width: 6em; border: 0; border-bottom: 1px solid transparent; background: none; padding: 1px 0; font: inherit; color: var(--text); transition: border-color 150ms; }
+.tags-ctl .tg-add::placeholder { color: var(--text-faint); }
+.tags-ctl .tg-add:focus { outline: none; border-bottom-color: var(--hairline-soft); }
+.tags-ctl .tg-x:focus-visible { outline: 1px solid var(--text-dim); outline-offset: 1px; border-radius: 2px; opacity: 1; }
+
+/* Info's Save line: Save N changes and Revert, pinned to the foot while the draft differs */
+.detail-panel .info-save { position: sticky; bottom: 0; z-index: 2; display: flex; gap: 10px; margin-top: auto; padding: 8px 12px; background: var(--bg-raised); box-shadow: 0 -8px 16px -12px var(--overlay-soft); font-size: 12.5px; font-weight: 600; }
+.detail-panel .info-save[hidden] { display: none; }
+.detail-panel .info-save button, .tags-panel .tags-save button { border: 0; font: inherit; cursor: pointer; }
+.detail-panel .info-save .save, .tags-panel .tags-save .save { background: var(--accent-soft); color: var(--accent-dim); border-radius: var(--radius-sm); padding: 4px 10px; }
+.detail-panel .info-save .save:disabled, .tags-panel .tags-save .save:disabled { opacity: 0.6; cursor: default; }
+.detail-panel .info-save .rev, .tags-panel .tags-save .rev { background: none; color: var(--text-dim); padding: 4px 0; }
+
+/* Rows: no rule at rest; the item's colour draws its line on hover, focus and while it plays */
+.detail-panel .ik-rows { margin-top: 2px; }
+.detail-panel .ik-row { position: relative; display: flex; align-items: center; gap: 8px; padding: 5px 0; font-size: 12.5px; border-bottom: 1px solid transparent; cursor: pointer; list-style: none; }
+.detail-panel .ik-row::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--c, var(--text-dim)); transform: scaleX(0); transform-origin: left; transition: transform 200ms ease-out; pointer-events: none; }
+.detail-panel .ik-row:hover::after, .detail-panel .ik-row.hot::after, .detail-panel .ik-row:focus-visible::after, .detail-panel .ik-row:active::after, .detail-panel .ik-row.is-playing::after { transform: scaleX(1); }
+.detail-panel .ik-row .ti { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.detail-panel .ik-row[aria-current="true"] .ti { font-weight: 500; }
+.detail-panel .ik-row .by { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-faint); }
+.detail-panel .ik-row .bpm { margin-left: auto; color: var(--text-faint); font-size: 11.5px; font-variant-numeric: tabular-nums; } /* a release row's year */
+.detail-panel .ik-play { position: relative; flex: none; width: 14px; height: 14px; border: 0; border-radius: 50%; background: none; padding: 0; font-size: 7px; line-height: 14px; text-align: center; color: var(--text-faint); box-shadow: inset 0 0 0 1px var(--hairline-soft); cursor: pointer; transition: color 150ms, box-shadow 150ms; }
+.detail-panel .ik-row:hover .ik-play:not(:disabled), .detail-panel .ik-row:focus-visible .ik-play:not(:disabled), .detail-panel .ik-row:active .ik-play:not(:disabled), .detail-panel .ik-row.is-playing .ik-play { color: var(--c, var(--text-dim)); box-shadow: inset 0 0 0 1px var(--c, var(--text-dim)); }
+.detail-panel .ik-play:disabled { opacity: 0.3; cursor: default; }
+
+/* Cover */
+.detail-panel .ik-cover { position: relative; display: inline-flex; flex-direction: column; gap: 4px; width: 50px; border: 0; background: none; padding: 0; font: inherit; cursor: pointer; }
+.detail-panel .ik-cover .sq { position: relative; display: block; width: 50px; height: 50px; border-radius: 4px; overflow: hidden; background: var(--bg); }
+.detail-panel .ik-cover .sq img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.detail-panel .ik-cover .sq::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--hairline-soft); transition: box-shadow 150ms; pointer-events: none; }
+.detail-panel .ik-cover.is-out .sq img { opacity: 0.45; filter: saturate(0.4); }
+.detail-panel .ik-cover.is-out .sq::after { box-shadow: inset 0 0 0 1.5px var(--c, var(--text-dim)); }
+.detail-panel .ik-cover:hover .sq::after, .detail-panel .ik-cover.hot .sq::after, .detail-panel .ik-cover:focus-visible .sq::after, .detail-panel .ik-cover:active .sq::after { box-shadow: inset 0 0 0 1.5px var(--c, var(--text-dim)); }
+.detail-panel .ik-cover .t { max-width: 50px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; color: var(--text-dim); text-decoration: underline 1px transparent; text-underline-offset: 3px; transition: color 150ms, text-decoration-color 150ms; }
+.detail-panel .ik-cover:hover .t, .detail-panel .ik-cover.hot .t, .detail-panel .ik-cover:focus-visible .t, .detail-panel .ik-cover:active .t { color: var(--text); text-decoration-color: var(--c, var(--text-dim)); }
+
+/* Keyboard focus is never colour alone */
+.ik-name:focus-visible, .detail-panel .ik-row:focus-visible, .detail-panel .ik-play:focus-visible, .detail-panel .ik-cover:focus-visible { outline: 1px solid var(--text-dim); outline-offset: 2px; border-radius: 3px; }
+
+/* Connections in Info: chips are plain words with the name's hover line, neutral (entity pages keep their chips) */
+.detail-panel .simcard.conn .chip { border: 0; background: none; padding: 0; border-radius: 0; color: var(--text); text-decoration: underline 1.5px transparent; text-underline-offset: 3px; transition: text-decoration-color 150ms; }
+.detail-panel .simcard.conn .chip:hover:not(.chip-plain), .detail-panel .simcard.conn .chip:focus-visible:not(.chip-plain), .detail-panel .simcard.conn .chip:active:not(.chip-plain) { color: var(--text); background: none; text-decoration-color: var(--text-dim); }
+.detail-panel .simcard.conn .chip-plain { color: var(--text-dim); }
+
+/* Near: a section per kind. Its word is its switch (off: struck through, the section folded to the word);
+   the heading carries the Map switch alone */
+.detail-panel .near h4 { display: flex; align-items: center; column-gap: 10px; }
+.detail-panel .near-map-switch { margin-left: auto; display: inline-flex; border: 0; background: none; padding: 0; color: var(--text-faint); cursor: pointer; transition: color 150ms; }
+.detail-panel .near-map-switch svg { width: 12px; height: 12px; }
+.detail-panel .near-map-switch[aria-pressed="true"] { color: var(--text-dim); }
+.detail-panel .near-map-switch:hover { color: var(--text); }
+.detail-panel .near-map-switch:focus-visible, .detail-panel .near-line button.k:focus-visible, .detail-panel .near-more:focus-visible { outline: 1px solid var(--text-dim); outline-offset: 2px; border-radius: 2px; }
+.detail-panel .near-line { display: grid; grid-template-columns: 62px 1fr; column-gap: 8px; align-items: start; padding: 6px 0; font-size: 12.5px; }
+.detail-panel .near-line .k { position: relative; justify-self: start; border: 0; background: none; padding: 2px 0 0; font: inherit; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-faint); text-align: left; }
+.detail-panel .near-line button.k { cursor: pointer; transition: color 150ms; }
+.detail-panel .near-line button.k:hover { color: var(--text); }
+.detail-panel .near-line button.k.off { text-decoration: line-through; }
+.detail-panel .near-line.is-off > :not(.k) { display: none; }
+.detail-panel .near-names { display: flex; flex-wrap: wrap; gap: 2px 12px; min-width: 0; }
+.detail-panel .near-names [hidden] { display: none; }
+.detail-panel .near-more { position: relative; border: 0; background: none; padding: 0; font: inherit; font-size: 11.5px; color: var(--text-faint); cursor: pointer; transition: color 150ms; }
+.detail-panel .near-more:hover { color: var(--text); }
+.detail-panel .near-covers { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.detail-panel .near-line .ik-rows { margin-top: 0; min-width: 0; }
+.detail-panel .near-ports { display: flex; justify-content: flex-end; gap: 10px; font-size: 11px; }
+.detail-panel .near-ports a { color: var(--text-faint); text-decoration: none; transition: color 150ms; }
+.detail-panel .near-ports a:hover, .detail-panel .near-ports a:focus-visible { color: var(--text-dim); }
+
+/* Near's map: a crop of the atlas under Near's heading, folded until the Map switch opens it. No names at rest; hovering an item (or its mark) lights both twins */
+.detail-panel .near-map { position: relative; height: 132px; border-radius: 6px; background: var(--bg); overflow: hidden; }
+.detail-panel .near-top { margin: 4px 0 2px; }
+.detail-panel .near-map .near-svg { display: block; width: 100%; height: 100%; }
+.detail-panel .near-map .near-ports { position: absolute; right: 8px; bottom: 6px; }
+.detail-panel .near-bg circle { fill: var(--text-faint); opacity: 0.2; }
+.detail-panel .near-arc { opacity: 0.6; pointer-events: none; transition: opacity 150ms; }
+.detail-panel .near-mark { cursor: pointer; transition: opacity 150ms; }
+.detail-panel .near-mark text { font-size: 10px; fill: var(--text); paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; opacity: 0; pointer-events: none; transition: opacity 150ms; }
+.detail-panel .near-mark.hot text { opacity: 1; }
+.detail-panel .near-map.has-hot .near-mark:not(.hot) { opacity: 0.35; }
+.detail-panel .near-map.has-hot .near-arc:not(.hot) { opacity: 0.12; }
+.detail-panel .near-map .off { opacity: 0.1 !important; pointer-events: none; }
+.detail-panel .near-why { min-height: 18px; padding-top: 4px; font-size: 11.5px; line-height: 14px; color: var(--text-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.detail-panel .near-why b { font-weight: 500; color: var(--text-dim); }
+
+/* Phone: a hit area of at least 44px, without changing the look */
+@media (max-width: 768px), (max-height: 500px) and (pointer: coarse) {
+    .tags-ctl .tg-x { position: relative; opacity: 1; }
+    .detail-panel .ik-play::before, .detail-panel .ik-name::before, .detail-panel .ik-cover::before, .tags-ctl .ik-name::before, .tags-ctl .tg-x::before { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
+    .detail-panel .ik-row { min-height: 44px; }
+    .detail-panel .near-map { height: 120px; }
+    .detail-panel .near-map-switch, .detail-panel .near-ports a { position: relative; }
+    .detail-panel .near-map-switch::before, .detail-panel .near-line button.k::before, .detail-panel .near-more::before, .detail-panel .near-ports a::before { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: 44px; transform: translate(-50%, -50%); }
+}

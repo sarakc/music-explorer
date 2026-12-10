@@ -1,0 +1,411 @@
+/* The graph: the atlas, a rectangle on the skin's own ground in the content area. The
+   canvas reads its colours from the skin's tokens (--text*, --bg), and so do the controls over it;
+   Night sky (.is-night) sets its own. */
+/* The map's own host beside the page (view-stage.js): one of the two fills the content region. */
+.atlas-host { flex: 1 1 auto; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+.atlas-host[hidden] { display: none; }
+
+/* The graph and its left panel (Favorites) side by side. */
+.atlas-shell { position: relative; flex: 1 1 auto; min-height: 0; display: flex; padding: 12px 16px 16px; }
+.atlas {
+    position: relative; flex: 1 1 auto; min-width: 0; min-height: 320px; overflow: hidden; user-select: none; touch-action: none;
+    border: 0; border-radius: 0; box-shadow: none; background: var(--bg); color: var(--text);
+}
+/* Night sky: the graph's own fixed ground and ink, the same on every skin; the rest of the app keeps its skin. */
+.atlas.is-night {
+    --bg: #16171b; --bg-raised: #16171b; --bg-hover: #222328;
+    --text: #e9e6df; --text-dim: #b4b2ae; --text-faint: #8a8987; /* ink at about 75% and 55% on the ground */
+    --border: #2b2c31; --hairline: #2b2c31; --hairline-soft: #2b2c31; --overlay-soft: rgba(0, 0, 0, 0.45);
+}
+body.atlas-full .atlas-shell { padding: 0; }
+.atlas-canvas { position: absolute; inset: 0; display: block; touch-action: none; cursor: grab; }
+.atlas-canvas:active { cursor: grabbing; }
+
+/* The visualizer (atlas-visualizer.js): its effects layer sits behind the graph's canvas, the graph's
+   controls step aside, and its own bar fades while the pointer rests. */
+.atlas-fx { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.atlas.is-viz .atlas-top, .atlas.is-viz .atlas-corner, .atlas.is-viz .atlas-dom,
+.atlas.is-viz .atlas-note, .atlas.is-viz .atlas-status, .atlas.is-viz .atlas-tip, .atlas.is-viz .tune { display: none; }
+.atlas.is-viz .atlas-canvas { cursor: default; }
+.atlas.is-viz.is-viz-idle, .atlas.is-viz.is-viz-idle .atlas-canvas { cursor: none; }
+.atlas-viz-bar {
+    position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 6;
+    display: flex; align-items: center; gap: 6px; max-width: calc(100% - 24px); flex-wrap: wrap; justify-content: center;
+    font-size: 12px; line-height: 16px; color: var(--text-dim); transition: opacity 0.4s;
+}
+.atlas.is-viz-idle .atlas-viz-bar { opacity: 0; }
+.atlas-viz-bar .atlas-switch button { padding: 4px 12px; border: 0; background: none; color: var(--text-dim); font: inherit; cursor: pointer; }
+.atlas-viz-bar .atlas-switch button[aria-pressed="true"] { color: var(--text); background: var(--bg-hover); }
+.atlas-viz-amount { display: inline-flex; align-items: center; gap: 6px; padding: 0 4px; }
+.atlas-viz-amount input { width: 90px; accent-color: var(--text-dim); }
+@media (prefers-reduced-motion: reduce) { .atlas-viz-bar { transition: none; } }
+
+/* Name hit targets and keyboard focus: invisible buttons over the canvas. */
+.atlas-dom { position: absolute; inset: 0; pointer-events: none; }
+.atlas-dom.is-moving { visibility: hidden; }
+.atlas-hit {
+    position: absolute; padding: 0; border: 0; border-radius: 6px; background: transparent;
+    pointer-events: auto; cursor: pointer;
+}
+.atlas-hit:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+.atlas-top { position: absolute; top: 12px; left: 16px; right: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px; pointer-events: none; z-index: 5; }
+.atlas-top > * { pointer-events: auto; }
+.atlas-group { display: flex; align-items: center; gap: 6px; }
+.atlas-chip {
+    border: 1px solid var(--hairline-soft); background: var(--bg-raised); color: var(--text-dim);
+    font: inherit; font-size: 12px; line-height: 16px; padding: 4px 10px; border-radius: 999px; cursor: pointer;
+}
+.atlas-chip:hover, .atlas-chip:focus-visible, .atlas-chip[aria-expanded="true"], .atlas-chip[aria-pressed="true"] { color: var(--text); background: var(--bg-hover); }
+.atlas-chip[hidden] { display: none; }
+/* The way back to the map shuffle that plays: its shuffle icon and name. */
+.atlas-playing { display: inline-flex; align-items: center; gap: 5px; max-width: 220px; }
+.atlas-playing span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.atlas-playing svg { flex: none; }
+:where(html.is-phone) .atlas-playing { max-width: 140px; }
+.atlas-chip:disabled { opacity: 0.45; cursor: default; }
+/* The viewer's Filter chip: lit while a filter is on, with its count. */
+.atlas-chip.on { color: var(--accent-dim); background: var(--accent-soft); }
+.atlas-chip .n { font-size: 11px; background: var(--bg); border-radius: 999px; padding: 0 5px; margin-left: 2px; }
+.atlas-icon { display: inline-grid; place-items: center; padding: 4px 7px; }
+.atlas-switch { display: inline-flex; border: 1px solid var(--hairline-soft); border-radius: 999px; overflow: hidden; font-size: 12px; line-height: 16px; background: var(--bg-raised); }
+.atlas-switch[hidden] { display: none; }
+.atlas-switch a { padding: 4px 12px; color: var(--text-dim); text-decoration: none; }
+.atlas-switch a.is-active { color: var(--text); background: var(--bg-hover); }
+/* Tune (tuner.js): a quiet panel over the map's left edge, under the chips. Groups with their share
+   as a bar; an open group's rows (name, slider with the base's tick, weight, share) on the page's
+   ground; a value away from its tick in the accent; the readout over the actions. */
+.tune {
+    position: absolute; top: 48px; left: 16px; z-index: 6; width: 330px; max-height: calc(100% - 112px); display: flex; flex-direction: column;
+    background: var(--bg-raised); border: 1px solid var(--hairline-soft); border-radius: var(--radius); color: var(--text); font-size: 12px; line-height: 16px;
+}
+.tune-top { display: flex; align-items: center; gap: 8px; padding: 8px 8px 6px 12px; }
+.tune-title { font-weight: var(--weight-heading, 600); }
+.tune-sp { flex: 1; }
+.tune-x { border: 0; background: none; color: var(--text-dim); font: inherit; font-size: 15px; line-height: 1; padding: 2px 4px; cursor: pointer; border-radius: 4px; }
+.tune-x:hover, .tune-x:focus-visible { color: var(--text); background: var(--bg-hover); outline: none; }
+.tune-body { overflow-y: auto; overscroll-behavior: contain; }
+.tune-tuning { border: 0; background: none; color: var(--text-dim); font: inherit; padding: 1px 4px; border-radius: 4px; cursor: pointer; max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tune-tuning:hover:not(:disabled), .tune-tuning:focus-visible, .tune-tuning[aria-expanded="true"] { color: var(--text); background: var(--bg-hover); outline: none; }
+.tune-tuning.is-changed { color: var(--accent); }
+.tune-menu { display: flex; flex-direction: column; margin: 0 8px 6px; padding: 4px; border: 1px solid var(--hairline); border-radius: var(--radius); background: var(--bg); }
+.tune-menu button { border: 0; background: none; color: var(--text); font: inherit; text-align: left; padding: 3px 8px; border-radius: 4px; cursor: pointer; }
+.tune-menu button:hover:not(:disabled), .tune-menu button:focus-visible { background: var(--bg-hover); outline: none; }
+.tune-menu button:disabled { color: var(--text-faint); cursor: default; }
+.tune-menu [aria-checked="true"] { font-weight: var(--weight-heading, 600); }
+.tune-menu hr { border: 0; border-top: 1px solid var(--hairline-soft); margin: 4px 0; }
+.tune-form { display: flex; gap: 6px; }
+.tune-form input { flex: 1; min-width: 0; font: inherit; color: var(--text); background: var(--bg-raised); border: 1px solid var(--hairline); border-radius: 4px; padding: 2px 6px; }
+.tune-form input:focus-visible { outline: none; border-color: var(--text-dim); }
+.tune-hold { border: 1px solid var(--hairline); background: none; border-radius: 999px; padding: 1px 9px; color: var(--text-dim); font: inherit; cursor: pointer; touch-action: none; user-select: none; }
+.tune-hold:hover:not(:disabled), .tune-hold:focus-visible { color: var(--text); outline: none; }
+.tune-hold.is-down { background: var(--text); border-color: var(--text); color: var(--bg-raised); }
+.tune-hold:disabled { color: var(--text-faint); border-color: var(--hairline-soft); cursor: default; }
+.tune-head { display: grid; grid-template-columns: 1fr auto 74px 38px; align-items: center; gap: 6px; padding: 4px 12px; }
+.tune-sm { display: inline-flex; gap: 3px; flex: none; }
+.tune-sm button { width: 20px; height: 18px; padding: 0; border: 1px solid var(--hairline); border-radius: 4px; background: none; color: var(--text-faint); font: inherit; font-size: 10px; font-weight: var(--weight-heading, 600); line-height: 16px; cursor: pointer; }
+.tune-sm button:hover:not(:disabled), .tune-sm button:focus-visible { color: var(--text); border-color: var(--text-dim); outline: none; }
+.tune-sm button.is-on { background: var(--accent); border-color: var(--accent); color: var(--bg-raised); }
+.tune-sm button:disabled { cursor: default; opacity: 0.5; }
+.tune-row .tune-sm { margin-left: auto; }
+.tune-row .tune-sm button { visibility: hidden; height: 16px; line-height: 14px; }
+.tune-row:hover .tune-sm button, .tune-row:focus-within .tune-sm button, .tune-row .tune-sm button.is-on { visibility: visible; }
+.tune-group.is-off .tune-fold, .tune-group.is-off .tune-head .tune-pct { color: var(--text-faint); }
+.tune-row.is-muted .tune-name > span, .tune-row.is-muted output, .tune-row.is-muted .tune-pct { color: var(--text-faint); }
+.tune-row.is-muted output { text-decoration: line-through; }
+.tune-fold { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 1px 0; border: 0; background: none; color: var(--text-dim); font: inherit; text-align: left; cursor: pointer; white-space: nowrap; }
+.tune-fold::before { content: ''; flex: none; width: 0; height: 0; border-left: 4px solid currentColor; border-top: 3.5px solid transparent; border-bottom: 3.5px solid transparent; transition: transform 120ms ease-out; }
+.tune-fold[aria-expanded="true"]::before { transform: rotate(90deg); }
+.tune-fold:hover, .tune-fold:focus-visible { color: var(--text); outline: none; }
+.tune-group.is-open .tune-fold { color: var(--text); font-weight: var(--weight-heading, 600); }
+.tune-mark { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); visibility: hidden; }
+.tune-group.is-changed .tune-mark { visibility: visible; }
+.tune-bar { height: 5px; border-radius: 999px; background: var(--hairline-soft); overflow: hidden; }
+.tune-bar i { display: block; height: 100%; width: 0; background: var(--text-dim); border-radius: 999px; transition: width 320ms ease-out; }
+.tune-pct { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-dim); white-space: nowrap; }
+.tune-rows { background: var(--bg); padding: 4px 12px 6px 22px; }
+.tune-rows[hidden] { display: none; }
+.tune-row { display: grid; grid-template-columns: 96px 1fr 28px 38px; align-items: center; gap: 8px; min-height: 22px; }
+.tune-name { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.tune-name > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tune-row.is-thin .tune-name > span:first-child, .tune-row.is-thin .tune-pct { color: var(--text-faint); }
+.tune-row output { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-dim); }
+.tune-row.is-changed output { color: var(--accent); }
+.tune-track { position: relative; display: flex; align-items: center; height: 16px; }
+.tune-tick { position: absolute; top: 3px; width: 1px; height: 10px; margin-left: -0.5px; background: var(--text-faint); pointer-events: none; }
+.tune-track input[type="range"] { position: relative; z-index: 1; appearance: none; -webkit-appearance: none; width: 100%; height: 16px; margin: 0; background: transparent; cursor: pointer; }
+.tune-track input[type="range"]::-webkit-slider-runnable-track { height: 2px; border-radius: 999px; background: var(--hairline); }
+.tune-track input[type="range"]::-moz-range-track { height: 2px; border-radius: 999px; background: var(--hairline); }
+.tune-track input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 10px; height: 10px; margin-top: -4px; border-radius: 50%; background: var(--text-dim); border: 2px solid var(--bg); box-sizing: content-box; }
+.tune-track input[type="range"]::-moz-range-thumb { width: 10px; height: 10px; border-radius: 50%; background: var(--text-dim); border: 2px solid var(--bg); }
+.tune-row.is-changed input[type="range"]::-webkit-slider-thumb { background: var(--accent); }
+.tune-row.is-changed input[type="range"]::-moz-range-thumb { background: var(--accent); }
+.tune-track input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 4px; }
+.tune-track input[type="range"]:disabled { cursor: default; opacity: 0.5; }
+.tune-read { display: flex; gap: 14px; padding: 7px 12px 2px; color: var(--text-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tune-read:empty { display: none; }
+.tune-read b { color: var(--text); font-weight: var(--weight-heading, 600); }
+.tune-state { margin-left: auto; color: var(--accent-dim); }
+.tune-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 8px 9px 12px; }
+.tune-status { color: var(--text-faint); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.tune-actions { display: flex; gap: 4px; flex: none; }
+.tune-actions button { border: 1px solid transparent; background: none; color: var(--text-dim); font: inherit; padding: 3px 8px; border-radius: 999px; cursor: pointer; }
+.tune-actions button:hover:not(:disabled), .tune-actions button:focus-visible { color: var(--text); background: var(--bg-hover); outline: none; }
+.tune-actions .tune-keep:not(:disabled) { color: var(--accent-dim); border-color: var(--accent-soft); }
+.tune-actions button:disabled { color: var(--text-faint); cursor: default; }
+@media (prefers-reduced-motion: reduce) { .tune-fold::before, .tune-bar i { transition: none; } }
+/* Info's Near under Tune's preview: a name the saved Near does not hold has an accent dot before its shape. */
+.ik-name[data-arrived]::before { content: ''; flex: none; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); align-self: center; }
+/* Bottom right: − and + (more or less of the map, or of a selection's rings) and the whole map. */
+.atlas-corner { position: absolute; right: 16px; bottom: 14px; display: flex; align-items: center; gap: 6px; z-index: 5; }
+.atlas-zoom { display: inline-flex; align-items: center; border: 1px solid var(--hairline-soft); border-radius: 999px; overflow: hidden; background: var(--bg-raised); color: var(--text-dim); font-size: 12px; line-height: 16px; }
+.atlas-zoom button { padding: 4px 9px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; user-select: none; touch-action: none; }
+.atlas-zoom button:hover, .atlas-zoom button:focus-visible { color: var(--text); background: var(--bg-hover); outline: none; }
+#atlasLens button { display: inline-grid; place-items: center; padding: 4px 7px; }
+.atlas-zoom button[aria-disabled="true"] { color: var(--text-faint); background: none; cursor: default; }
+/* A chip's menu over the graph: Show, and the Search chip's field on a phone and in the viewer. */
+.atlas-pop-host { position: relative; }
+.atlas-pop {
+    position: absolute; top: calc(100% + 6px); z-index: 8; background: var(--bg-raised); border: 1px solid var(--border, var(--hairline-soft));
+    border-radius: 10px; box-shadow: 0 12px 32px var(--overlay-soft);
+}
+.atlas-pop[hidden] { display: none; }
+/* The Show menu (top right, beside Collection | Discover): Artists, Labels and Tags. */
+.show-pop { left: 0; display: flex; flex-direction: column; gap: 2px; padding: 6px; min-width: 132px; }
+.show-item { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: var(--radius-sm, 6px); font-size: 12.5px; color: var(--text); cursor: pointer; }
+.show-item:hover, .show-item:focus-within { background: var(--bg-hover); }
+.show-item input { margin: 0; accent-color: var(--accent); }
+.show-item.is-line { margin-top: 8px; } /* Links: a line, not a kind, set apart by a gap */
+/* Filter, on a phone's map in the app: set apart from the layers the same way. */
+.show-item.is-filter { margin-top: 8px; border: 0; background: none; font-family: inherit; text-align: left; }
+.show-item.is-filter .n { font-size: 11px; color: var(--text-dim); background: var(--bg); border-radius: 999px; padding: 0 5px; }
+
+.atlas-lit-note { color: var(--text-dim); font-size: 12px; line-height: 16px; padding: 4px 6px; }
+.atlas-lit-note[hidden] { display: none; }
+.atlas-note {
+    position: absolute; left: 50%; bottom: 18%; transform: translateX(-50%); color: var(--text-dim); font-size: 13px; text-align: center;
+    background: var(--bg-raised); border: 1px solid var(--hairline-soft); border-radius: 999px; padding: 4px 12px;
+}
+.atlas-note[hidden] { display: none; }
+/* Show more and Show less, beside the focus's name. */
+.atlas-link { border: 0; background: none; font: inherit; color: var(--text-dim); text-decoration: underline; cursor: pointer; padding: 0; }
+
+.atlas-tip {
+    position: absolute; pointer-events: none; background: var(--bg-raised); border: 1px solid var(--border, var(--hairline-soft));
+    border-radius: 8px; padding: 6px 10px; font-size: 12px; box-shadow: 0 4px 14px var(--overlay-soft); max-width: 260px;
+}
+.atlas-tip[hidden] { display: none; }
+.atlas-tip-name { font-weight: 500; color: var(--text); }
+.atlas-tip-name span { color: var(--text-faint); font-weight: 400; margin-left: 4px; }
+.atlas-tip-why { color: var(--text-dim); margin-top: 2px; }
+/* The tip's ⓘ (Peek › Alt-click, on touch): a tap peeks at its node. The tip keeps no pointer but this. */
+.atlas-tip-peek { pointer-events: auto; font: inherit; font-size: 14px; line-height: 1; color: var(--text-dim); background: none; border: 0; cursor: pointer;
+    min-width: 32px; min-height: 32px; margin: -9px -10px -9px 2px; padding: 0; vertical-align: middle; }
+.atlas-tip-peek:hover { color: var(--text); }
+
+/* Discover: the bottom-left Discogs line. */
+.atlas-status { position: absolute; left: 16px; bottom: 14px; color: var(--text-dim); font-size: 12px; background: var(--bg-raised); border: 1px solid var(--hairline-soft); border-radius: 999px; padding: 3px 10px; }
+.atlas-status[hidden] { display: none; }
+.atlas-status a { color: var(--text-dim); }
+.atlas-status a:hover { color: var(--text); }
+.atlas-retry { font: inherit; color: var(--text-dim); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+.atlas-retry:hover { color: var(--text); }
+
+
+/* Full screen: the graph takes the window; the header steps aside. */
+/* Full screen keeps the tab controls (Grid | Graph, ☆, Filter) and the Filter band; titles, search and tab links step aside. */
+body.atlas-full .main-header > :not(.section-tabs, .filter-band-host, .filter-line-host) { display: none; }
+body.atlas-full .main-header .section-tab { display: none; }
+body.atlas-full .main-header .section-tabs { border-bottom: 0; }
+/* The visualizer takes the window whole: the header and the right-hand slot step aside too (the player stays). */
+body.atlas-viz .main-header, body.atlas-viz .right-slot { display: none; }
+body.atlas-viz .app-container { grid-template-columns: minmax(0, 1fr); }
+
+/* The panel for an artist or label you don't own. */
+.op-releases { list-style: none; margin: 0; padding: 0; }
+.op-release { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 6px; padding: 4px 0; border-bottom: 1px solid var(--hairline); cursor: pointer; }
+.op-release:hover .op-title, .op-release:focus-visible .op-title { text-decoration: underline; }
+.op-release:focus-visible { outline: none; }
+.op-title { font-size: 0.85rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.op-meta { grid-row: 2; font-size: 0.75rem; color: var(--text-dim); }
+.op-release .nr-act { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+.dp-chip.is-static { cursor: default; color: var(--text-dim); }
+a.dp-btn { text-decoration: none; display: inline-block; }
+
+/* ── The graph and Info on a phone (docs/guide/navigation-and-phone.md) ──
+   Every rule hangs off html.is-phone (phone.js's PHONE_QUERY as the page loads). Upright, the map itself is turned (atlas-data.js);
+   its controls are one row at the top and one column at the lower right (docs/guide/navigation-and-phone.md). */
+#atlasBack, #atlasGrid, #atlasList { display: none; }
+/* The map fills the screen: the graph's own chips are its controls. */
+:where(html.is-phone) .main-content:has(.is-atlas) .main-header { display: none; }
+:where(html.is-phone) .atlas-shell { padding: 0; }
+:where(html.is-phone) .atlas { min-height: 0; }
+/* One row; where it cannot fit (a side panel beside the map), the right-hand chips take a second, still on the right. */
+:where(html.is-phone) .atlas-top { top: 6px; left: 8px; right: 8px; flex-wrap: wrap; row-gap: 6px; }
+:where(html.is-phone) .atlas-top > .atlas-group:last-child { margin-left: auto; }
+:where(html.is-phone) .atlas-group { gap: 6px; }
+/* 32px to look at, 44px to tap: each control's hit area reaches 6px past its edge. */
+:where(html.is-phone) .atlas-chip, :where(html.is-phone) .atlas-switch a, :where(html.is-phone) .atlas-zoom button { position: relative; }
+:where(html.is-phone) .atlas-chip::after, :where(html.is-phone) .atlas-switch a::after, :where(html.is-phone) .atlas-zoom button::after { content: ''; position: absolute; inset: -6px; }
+:where(html.is-phone) .atlas-chip { min-height: 32px; padding: 0 11px; font-size: 12.5px; display: inline-flex; align-items: center; text-decoration: none; }
+:where(html.is-phone) .atlas-icon { width: 32px; padding: 0; justify-content: center; }
+:where(html.is-phone) #atlasBack:not([hidden]) { display: inline-flex; font-size: 15px; }
+:where(html.is-phone) #atlasGrid, :where(html.is-phone) #atlasList { display: inline-flex; }
+:where(html.is-phone) #atlasGrid .view-switch { margin: 0; }
+:where(html.is-phone) #atlasGrid .view-switch button { position: relative; min-height: 30px; padding: 0 10px; }
+:where(html.is-phone) #atlasGrid .view-switch button::after { content: ''; position: absolute; inset: -7px 0; }
+:where(html.is-phone) #atlasFull { display: none; }
+:where(html.is-phone) .atlas-switch { font-size: 12.5px; line-height: 30px; overflow: visible; }
+:where(html.is-phone) .atlas-switch a { padding: 0 10px; display: inline-block; border-radius: 999px; }
+/* Search is a magnifier. */
+/* The label stays for screen readers at no size: line-height 0 keeps its line from pushing the icon up. */
+:where(html.is-phone) [data-go-chip] { width: 32px; padding: 0; font-size: 0; line-height: 0; display: inline-flex; align-items: center; justify-content: center; }
+:where(html.is-phone) [data-go-chip]::before {
+    content: ''; width: 15px; height: 15px; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'%2F%3E%3Cpath d='M16 16l4.5 4.5'%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'%2F%3E%3Cpath d='M16 16l4.5 4.5'%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
+}
+/* Search's field and list hang from the row, not from the magnifier: they start at the screen's left edge. */
+:where(html.is-phone) #atlasSearch { position: static; }
+:where(html.is-phone) .atlas-top .search-container.go-overlay { left: 0; width: min(380px, 100%); }
+:where(html.is-phone) .show-pop { max-width: calc(var(--view-w) - 16px); }
+/* The column: Night sky, More, Fewer, zoom in, zoom out, Re-centre. */
+:where(html.is-phone) .atlas-corner { right: 8px; bottom: 10px; flex-direction: column; gap: 8px; transition: bottom 0.25s ease; }
+:where(html.is-phone) .atlas-zoom { flex-direction: column; font-size: 16px; line-height: 1; overflow: visible; border-radius: 16px; }
+:where(html.is-phone) .atlas-zoom button { width: 32px; height: 36px; padding: 0; display: grid; place-items: center; }
+/* The status place: one quiet line each, bottom left, above Info's sheet. */
+:where(html.is-phone) .atlas-lines { position: absolute; left: 10px; right: 56px; bottom: 10px; z-index: 5; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; pointer-events: none; }
+:where(html.is-phone) .atlas-lines > * { position: static; transform: none; border: 0; border-radius: 0; background: none; padding: 0; text-align: left; font-size: 12.5px; line-height: 18px; color: var(--text-dim); pointer-events: auto; }
+
+/* The player's height, when it shows (never while playback is off: capabilities.js hides it without [hidden]): Info's sheet and side panel sit above it. */
+:where(html.is-phone:not([data-lacks~="playback"])) body:has(> .local-player-host:not([hidden])) { --dock-h: 49px; }
+
+/* Info on a phone is a sheet (js/info-sheet.js): the right-hand slot inside one <bottom-sheet>
+   (js/vendor/pure-web-bottom-sheet), beside the page. It snaps to its line, a third of the view,
+   and full, which stops under the status bar. Styled from the app's tokens through the element's
+   properties and parts. */
+.rs-line { display: none; }
+.info-sheet[hidden] { display: none; }
+:where(html.is-phone) .info-sheet {
+    --sheet-max-height: calc(var(--view-h) - var(--dock-h, 0px) - env(safe-area-inset-top, 0px) - 10px);
+    --sheet-background: var(--bg-raised); --sheet-border-radius: 16px;
+    bottom: var(--dock-h, 0px); z-index: 95;
+}
+.info-snap-line { --snap: 62px; }
+.info-snap-third { --snap: calc(var(--view-h) * 0.32); }
+.info-sheet::part(sheet) { position: relative; cursor: auto; box-shadow: 0 -10px 30px var(--overlay-soft); animation: info-sheet-in 0.2s ease-out; }
+@keyframes info-sheet-in { from { transform: translateY(62px); } }
+/* The grab handle floats over the sheet's top 16px: the line's own ground shows under it. */
+.info-sheet::part(header) { position: absolute; inset: 0 0 auto 0; z-index: 3; background: none; pointer-events: none; }
+.info-sheet::part(handle) { width: 38px; height: 5px; margin: 6px auto 0; border-radius: 3px; background: color-mix(in oklab, var(--text) 22%, transparent); }
+.info-sheet::part(content) { padding: 0; margin-top: 16px; transition: margin-top 0.18s ease; }
+.info-sheet[data-snap="line"]::part(content) { margin-top: 0; }
+/* At full the sheet covers the header and its ←: it has its own, in the band with the grab handle. */
+.info-sheet[data-snap="full"]::part(content) { margin-top: 48px; }
+.info-sheet-back, .sheet-back {
+    position: absolute; left: 10px; top: 6px; width: 36px; height: 36px; display: grid; place-items: center; padding: 0;
+    border: 1px solid var(--border); border-radius: 999px; background: var(--bg-raised); color: var(--text-dim);
+    font: inherit; font-size: 15px; line-height: 1; pointer-events: auto; cursor: pointer;
+}
+.info-sheet-back::after, .sheet-back::after { content: ''; position: absolute; inset: -4px; }
+.info-sheet-back[hidden] { display: none; }
+/* Inside the sheet the slot is plain content: the sheet scrolls, not its panes. Outside it (upright, before the sheet is up) it stays away. */
+:where(html.is-phone) .app-container > .right-slot { display: none; }
+:where(html.is-phone) .app-container .info-sheet > .right-slot { display: block; position: static; inset: auto; width: auto; height: auto; min-height: 100%; border: 0; background: none; box-shadow: none; padding-bottom: env(safe-area-inset-bottom); }
+:where(html.is-phone) .info-sheet .rs-panes, :where(html.is-phone) .info-sheet .rs-pane { display: block; overflow: visible; min-height: 0; }
+:where(html.is-phone) .info-sheet .rs-pane[hidden] { display: none; }
+:where(html.is-phone) .info-sheet .detail-panel { border: 0; }
+:where(html.is-phone) .info-sheet .rs-tabs { position: sticky; top: 0; z-index: 2; background: var(--bg-raised); padding-top: 0; }
+:where(html.is-phone) .info-sheet .rs-tab > button { min-height: 36px; padding: 0 12px; font-size: 13.5px; }
+:where(html.is-phone) .right-slot .rs-handle, :where(html.is-phone) .right-slot .rs-strip { display: none; }
+/* Info's line: the selection bar's content on one line, on the thing's own ground. */
+:where(html.is-phone) .rs-line { display: block; height: 0; opacity: 0; overflow: hidden; transition: height 0.18s ease, opacity 0.12s ease; }
+:where(html.is-phone) .right-slot.is-line .rs-line { height: 62px; opacity: 1; }
+.rs-line-part { display: flex; align-items: center; gap: 2px; height: 62px; padding: 16px 4px 2px 16px; background: var(--bg-hover); white-space: nowrap; }
+.rs-line-part[style*="--thing"] { background: color-mix(in oklab, var(--thing) 20%, var(--bg-raised)); }
+.rs-line-part[hidden], .rs-line-map:not([hidden]) ~ .rs-line-part { display: none; }
+.rs-line .ab-trail { flex: none; margin-right: 6px; }
+.rs-line .ab-step { width: 20px; height: 44px; }
+.rs-line .ab-step:hover, .rs-line .ab-step:focus-visible { transform: none; }
+.rs-line .ab-step::after { content: none; }
+.il-now { flex: 1; min-width: 0; height: 44px; display: flex; align-items: center; gap: 8px; border: 0; background: none; padding: 0; font: inherit; font-size: 16px; font-weight: 600; color: var(--text); text-align: left; cursor: pointer; }
+.il-now .ab-glyph { flex: none; }
+.il-now .ab-name { min-width: 0; max-width: none; overflow: hidden; text-overflow: ellipsis; text-decoration: none; }
+.il-btn { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: var(--text); font-size: 16px; cursor: pointer; }
+.il-btn:active { background: color-mix(in oklab, var(--text) 10%, transparent); }
+/* The map's column and status place stand above the sheet: all four controls over the line, Re-centre alone over a third. */
+:where(html.is-phone) .app-container:has(.info-sheet[data-snap="line"]) .atlas-corner,
+:where(html.is-phone) .app-container:has(.info-sheet[data-snap="line"]) .atlas-lines { bottom: 72px; }
+:where(html.is-phone) .app-container:has(.info-sheet:is([data-snap="third"], [data-snap="full"])) .atlas-corner,
+:where(html.is-phone) .app-container:has(.info-sheet:is([data-snap="third"], [data-snap="full"])) .atlas-lines { bottom: calc(var(--view-h) * 0.32 + 10px); }
+:where(html.is-phone) .app-container:has(.info-sheet:is([data-snap="third"], [data-snap="full"])) .atlas-corner > :not(#atlasWhole) { display: none; }
+:where(html.is-phone) .app-container:has(.info-sheet[data-snap="full"]) .atlas-corner { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) {
+    .info-sheet::part(sheet) { animation: none; }
+    .info-sheet::part(content), :where(html.is-phone) .rs-line { transition: none; }
+}
+/* A phone on its side: Info is a side panel on the right, closed to its line by its › (a 44px
+   target); the line is a small bar at the lower left. The page keeps clear of the notch and the home bar. */
+@media (max-height: 500px) and (pointer: coarse) {
+    body { padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+    .app-container > .right-slot:not(.is-collapsed):not(.is-line) {
+        display: flex; position: fixed; inset: 0 0 var(--dock-h, 0px) auto; width: min(380px, 55%); height: auto; z-index: 95;
+        border-left: 1px solid var(--hairline-soft); border-radius: 16px 0 0 16px; box-shadow: -10px 0 30px var(--overlay-soft);
+        padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) 0;
+    }
+    .app-container > .right-slot:not(.is-line) .rs-handle:not([hidden]) { display: grid; }
+    .rs-handle::after { content: ''; position: absolute; inset: -11px; }
+    .app-container > .right-slot.is-line.has-line {
+        display: block; position: fixed; inset: auto auto calc(10px + var(--dock-h, env(safe-area-inset-bottom))) calc(8px + env(safe-area-inset-left)); z-index: 95;
+        width: auto; max-width: min(400px, 60%); border: 1px solid var(--hairline-soft); border-radius: 999px; overflow: hidden; background: var(--bg-raised);
+        box-shadow: 0 1px 2px var(--overlay-soft), 0 6px 16px -8px var(--overlay-soft);
+    }
+    .app-container > .right-slot.is-line .rs-panes { display: none; }
+    .app-container > .right-slot.is-line .rs-line, .app-container > .right-slot.is-line .rs-line-part { height: 44px; }
+    .app-container > .right-slot.is-line .rs-line-part { padding: 0 2px 0 14px; }
+    .app-container > .right-slot.is-line .il-now { font-size: 14px; }
+    .app-container:has(> .right-slot:not(.is-collapsed):not(.is-line)) .atlas-corner { right: calc(min(380px, 55%) + 8px); }
+    .app-container:has(> .right-slot:not(.is-collapsed):not(.is-line)) .atlas-top { right: calc(min(380px, 55%) + 20px); }
+    .app-container:has(> .right-slot.is-line.has-line) .atlas-lines { bottom: 64px; }
+}
+
+/* The selection bar, bottom left: the trail, the selection with Info, then ways to listen.
+   The bottom right stays the camera's. */
+.atlas-bar { position: absolute; left: 16px; bottom: 14px; z-index: 6; display: flex; align-items: center; gap: 2px; white-space: nowrap;
+    max-width: calc(100% - 240px); background: var(--bg-raised); border: 1px solid var(--hairline-soft); border-radius: 999px;
+    padding: 3px 4px 3px 10px; font-size: 12.5px; color: var(--text); box-shadow: 0 4px 18px var(--overlay-soft, rgba(0, 0, 0, .06));
+    animation: atlas-bar-up .15s ease-out; }
+.atlas-bar[hidden] { display: none; }
+@keyframes atlas-bar-up { from { transform: translateY(8px); opacity: 0; } }
+.atlas:has(.atlas-bar:not([hidden])) .atlas-status { bottom: 52px; }
+.ab-trail { display: inline-flex; align-items: center; margin-right: 6px; }
+.ab-step { position: relative; display: inline-grid; place-items: center; width: 14px; height: 18px; padding: 0; border: 0; background: none; cursor: pointer; transition: transform .15s; }
+.ab-step:hover, .ab-step:focus-visible { transform: scale(1.35); outline: none; }
+.ab-step:hover::after, .ab-step:focus-visible::after { content: attr(data-name); position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%) scale(.74);
+    font-size: 11px; background: var(--bg-raised); color: var(--text); border: 1px solid var(--hairline-soft); border-radius: 6px; padding: 2px 7px; white-space: nowrap; pointer-events: none; }
+/* A join runs from one step's colour to the next; its length is how loose the step was, dotted for a leap. */
+.ab-join { height: 2px; border-radius: 1px; background: linear-gradient(to right, var(--a), var(--b)); opacity: .85; transition: width .3s ease-out; }
+.ab-join.is-far { height: 0; background: none; border-top: 2px dotted var(--a); }
+.ab-now { display: inline-flex; align-items: center; gap: 6px; min-width: 0; border: 0; background: none; font: inherit; color: var(--text); padding: 0 2px 0 0; cursor: pointer; }
+.ab-glyph { flex: none; }
+/* The name is a link where the selection has a page (page-info.js); music not owned has none. */
+.ab-now:not(.has-page) .ab-name { text-decoration: none; }
+.ab-name { overflow: hidden; text-overflow: ellipsis; max-width: 240px; text-decoration: underline; text-decoration-color: var(--c); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+.ab-sep { width: 1px; height: 16px; background: var(--hairline-soft); margin: 0 3px; flex: none; }
+.ab-sites { display: inline-flex; }
+.ab-btn { flex: none; border: 0; background: none; color: var(--text-dim); width: 28px; height: 26px; border-radius: 999px; display: inline-grid; place-items: center; cursor: pointer; font: inherit; text-decoration: none; }
+.ab-btn:hover, .ab-btn:focus-visible, .ab-btn[aria-pressed="true"] { background: var(--bg-hover); color: var(--text); outline: none; }
+.ab-btn.is-search { opacity: .55; }
+.ab-info { width: 24px; }
+/* Shuffle around this, and ▾ with the walk while there is one: a split button. */
+.ab-shuffle { position: relative; display: inline-flex; align-items: center; }
+.ab-more { width: 16px; margin-left: -3px; }
+.ab-menu { position: absolute; bottom: calc(100% + 8px); left: 0; z-index: 8; display: flex; flex-direction: column; gap: 2px; padding: 6px;
+    background: var(--bg-raised); border: 1px solid var(--border, var(--hairline-soft)); border-radius: 10px; box-shadow: 0 12px 32px var(--overlay-soft); }
+.ab-menu button { border: 0; background: none; font: inherit; font-size: 12.5px; color: var(--text); text-align: left; padding: 4px 8px; border-radius: var(--radius-sm, 6px); cursor: pointer; white-space: nowrap; }
+.ab-menu button:hover, .ab-menu button:focus-visible { background: var(--bg-hover); outline: none; }
+.ab-play { color: var(--text); }
+/* ✦ twinkles once when pressed. */
+#atlasRandom.is-twinkle svg { animation: atlas-twinkle .3s ease-out; }
+@keyframes atlas-twinkle { 50% { transform: scale(1.35) rotate(45deg); } }
+@media (prefers-reduced-motion: reduce) { .atlas-bar, #atlasRandom.is-twinkle svg { animation: none; } .ab-join { transition: none; } }

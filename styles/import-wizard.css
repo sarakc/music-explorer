@@ -1,0 +1,103 @@
+/* The Import Wizard (js/import-wizard.js): one wide sheet on the Info sheet's surface
+   (--bg-raised), with the visitor sheet's frame. A guess is the coral dot with its hint. */
+.iw-host {
+    position: fixed; top: 64px; right: 16px; z-index: 121; display: flex;
+    width: min(880px, calc(100vw - 32px)); max-height: calc(var(--view-h, 100vh) - 80px);
+}
+.iw {
+    display: flex; flex-direction: column; gap: 10px; width: 100%; min-height: 0; padding: 14px 16px 12px;
+    font-size: 12.5px; color: var(--text); background: var(--bg-raised);
+    border: 1px solid var(--hairline-soft); border-radius: 12px; box-shadow: 0 12px 32px var(--overlay-soft);
+}
+.iw [hidden] { display: none !important; }
+.iw-head { display: flex; align-items: center; gap: 14px; }
+.iw-title { flex: 1; min-width: 0; margin: 0; font-size: 15px; font-weight: var(--weight-heading); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.iw-file { font-weight: 400; }
+.iw-text-btn, .iw-add, .iw-switch, .iw-list {
+    font: inherit; background: none; border: 0; padding: 0; cursor: pointer; color: var(--text-dim); transition: color 150ms;
+}
+.iw-text-btn { font-size: 12px; }
+.iw-text-btn:hover, .iw-add:hover, .iw-switch:hover, .iw-list:hover { color: var(--text); }
+.iw-x { width: 24px; height: 24px; padding: 0; font: inherit; font-size: 12px; background: none; border: 0; cursor: pointer; color: var(--text-dim); transition: color 150ms; }
+.iw-x:hover { color: var(--text); }
+.iw-status { margin: 0; font-size: 12px; color: var(--text); }
+
+.iw-tabs { display: flex; gap: 18px; border-bottom: 1px solid var(--hairline-soft); }
+.iw-tabs [role="tab"] {
+    margin-bottom: -1px; padding: 4px 0 6px; font: inherit; color: var(--text-dim); background: none; cursor: pointer;
+    border: 0; border-bottom: 1.5px solid transparent; transition: color 150ms, border-color 150ms;
+}
+.iw-tabs [role="tab"]:hover { color: var(--text); }
+.iw-tabs [aria-selected="true"] { color: var(--text); border-bottom-color: var(--text); }
+.iw-panel { flex: 1 1 auto; min-height: 120px; overflow: auto; }
+
+/* Fields: target, dot, source, reading, the result on one track. */
+.iw-row {
+    display: grid; grid-template-columns: 78px 10px minmax(120px, 190px) minmax(0, 170px) minmax(0, 1fr);
+    align-items: center; gap: 2px 10px; padding: 3px 0;
+}
+.iw-name { color: var(--text-dim); white-space: nowrap; }
+.iw-dot { color: var(--accent); font-size: 9px; line-height: 1; cursor: default; }
+.iw-reading-cell { display: flex; gap: 8px; min-width: 0; }
+.iw-sel {
+    min-width: 0; max-width: 100%; padding: 1px 0; font: inherit; color: var(--text); background: none; cursor: pointer;
+    border: 0; border-bottom: 1px solid transparent; transition: border-color 150ms;
+}
+.iw-sel:hover { border-bottom-color: var(--hairline-soft); }
+.iw-result { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.iw-result.is-faint, .iw-n, .iw-sep, .iw-why { color: var(--text-faint); }
+.iw-rest { color: var(--text-dim); }
+.iw-rest.is-dropped { text-decoration: line-through; }
+.iw-add { justify-self: start; }
+.iw-notread .iw-unread { grid-column: 3 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; }
+.iw-unread-field { color: var(--text-dim); }
+.iw-n { margin-left: 3px; font-size: 11px; font-variant-numeric: tabular-nums; }
+
+/* Tags: the sources as chips, then the tags as the app draws them. */
+.iw-sources { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 12px; }
+.iw-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px 2px 10px; border: 1px solid var(--hairline-soft); border-radius: 999px; }
+.iw-chip.is-guess { color: var(--text-dim); border-style: dashed; }
+.iw-chip .tg-x { border: 0; background: none; padding: 0 2px; font: inherit; font-size: 11.5px; color: var(--text-faint); cursor: pointer; }
+.iw-chip .tg-x:hover { color: var(--text); }
+.iw-would { opacity: 0.6; }
+.iw-tags { row-gap: 6px; }
+.tags-ctl .tg.is-dropped .tx { color: var(--text-faint); text-decoration: line-through; }
+.iw-rename { width: 12em; padding: 1px 0; font: inherit; color: var(--text); background: none; border: 0; border-bottom: 1px solid var(--hairline-soft); }
+.iw-rename:focus { outline: none; border-bottom-color: var(--text-dim); }
+.iw-fold { margin-top: 12px; }
+.iw-fold > summary { cursor: pointer; font-size: 12px; color: var(--text-dim); }
+.iw-fold > .tags-ctl { margin-top: 6px; }
+.iw-leftout { display: flex; flex-direction: column; gap: 2px; margin: 6px 0 0; padding: 0; list-style: none; }
+.iw-kept { display: flex; align-items: center; gap: 14px; margin-top: 12px; }
+.iw-switch { padding: 0 2px; color: var(--text-faint); }
+.iw-switch[aria-pressed="true"] { color: var(--text); text-decoration: underline 1.5px; text-underline-offset: 3px; }
+.iw-switch .iw-dot { margin-right: 4px; }
+
+/* Genres: the reading, then the genres with their subgenres. */
+.iw-line { display: flex; align-items: center; gap: 10px; padding: 2px 0 0 98px; color: var(--text-dim); }
+.iw-genres { margin: 10px 0 0; padding: 0; list-style: none; columns: 3 200px; column-gap: 24px; }
+.iw-genres > li { break-inside: avoid; padding: 2px 0; }
+.iw-genres ul { margin: 2px 0 0; padding: 0 0 0 14px; list-style: none; color: var(--text-dim); }
+
+/* Playlists: the tree; a list or folder that does not count is struck through. */
+.iw-lists { margin: 0; padding: 0; list-style: none; }
+.iw-lists > li { display: flex; align-items: baseline; gap: 8px; padding: 2px 0 2px calc(var(--depth, 0) * 16px); }
+.iw-list { color: var(--text); text-align: left; }
+.iw-list.is-folder { color: var(--text-dim); }
+.iw-list.is-off { color: var(--text-faint); text-decoration: line-through; }
+.iw-why { font-size: 11.5px; }
+
+.iw-foot { display: flex; align-items: center; gap: 4px; padding-top: 10px; border-top: 1px solid var(--hairline-soft); }
+.iw-step {
+    width: 28px; height: 28px; padding: 0; font: inherit; font-size: 14px; color: var(--text-dim); background: none; cursor: pointer;
+    border: 1px solid transparent; border-radius: 50%; transition: color 150ms, border-color 150ms;
+}
+.iw-step:hover { color: var(--text); border-color: var(--hairline-soft); }
+.iw-import {
+    margin-left: auto; padding: 5px 18px; font: inherit; color: var(--on-accent); background: var(--accent); cursor: pointer;
+    border: 0; border-radius: 999px; transition: opacity 150ms;
+}
+.iw-import:disabled { color: var(--text-faint); background: var(--hairline-soft); cursor: default; }
+.iw.is-busy .iw-result { opacity: 0.5; }
+
+.iw :is(button, select, summary, [role="tab"]):focus-visible { outline: 1px solid var(--text-dim); outline-offset: 2px; border-radius: 3px; }

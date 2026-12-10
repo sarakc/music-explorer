@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mapping your library</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="stylesheet" href="../styles/main.css" />
+    <style>
+      body { display: block; height: auto; overflow: auto; padding: 32px 16px; }
+      main { max-width: 760px; margin: 0 auto; }
+      h1 { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+      h2 { font-size: 15px; font-weight: 600; margin: 24px 0 8px; }
+      h3 { font-size: 14px; font-weight: 600; margin: 16px 0 8px; }
+      p { color: var(--text-dim); margin-bottom: 8px; }
+      .scroll { overflow-x: auto; }
+      table { border-collapse: collapse; width: 100%; font-size: 14px; }
+      th, td { text-align: left; padding: 6px 12px 6px 0; border-bottom: 1px solid var(--border); vertical-align: top; }
+      th { font-weight: 600; }
+      td:first-child { white-space: nowrap; }
+      code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+      pre { background: var(--bg-raised); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 12px; overflow-x: auto; }
+      a { text-decoration-color: var(--border); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Mapping your library</h1>
+
+      <h2 id="formats">Formats</h2>
+      <div class="scroll">
+        <table>
+          <tbody>
+            <tr><td>Rekordbox</td><td>File › Export Collection in xml format</td></tr>
+            <tr><td>Music.app</td><td>File › Library › Export Library…</td></tr>
+            <tr><td>CSV</td><td><a href="#csv">Columns below</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="size">Size</h2>
+      <p>Up to 30,000 tracks.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Tracks</th><th>Time</th><th>Memory</th></tr></thead>
+          <tbody>
+            <tr><td>15,000</td><td>about 2 min</td><td>about 2.5 GB</td></tr>
+            <tr><td>30,000</td><td>about 5 min</td><td>about 5 GB</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Measured in Chrome on an 8-core laptop.</p>
+
+      <h2 id="privacy">Privacy</h2>
+      <p>Your file is read in this browser. Nothing is uploaded.</p>
+      <p>The map is saved in this browser, so it's there when you come back.</p>
+      <p>To remove it, choose Forget in the menu next to its name at the top of the map.</p>
+
+      <h2 id="csv">CSV</h2>
+      <p>One track per row, with a header row. Commas, tabs or semicolons; UTF-8 or UTF-16.</p>
+      <p>Any column names are read. The names below are recognised without help, in any case and with any spaces or punctuation (<code>Track Name</code>, <code>track_name</code>). On a computer you can choose what every other column holds before the map is made.</p>
+      <p><a href="visitor-csv-template.csv" download>Download the template</a></p>
+
+      <h3>Columns</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Field</th><th>Column names</th><th>Written as</th></tr></thead>
+          <tbody>
+            <tr><td>Title</td><td><code>trackname</code>, <code>name</code>, <code>title</code>, <code>tracktitle</code>, <code>song</code>, <code>songname</code>, <code>songtitle</code></td><td>Required</td></tr>
+            <tr><td>Artist</td><td><code>artist</code>, <code>artistname</code>, <code>artistnames</code>, <code>artists</code>, <code>trackartist</code></td><td>Required</td></tr>
+            <tr><td>Album</td><td><code>album</code>, <code>albumname</code>, <code>albumtitle</code>, <code>release</code>, <code>releasename</code></td><td></td></tr>
+            <tr><td>Label</td><td><code>label</code>, <code>labelname</code>, <code>publisher</code>, <code>recordlabel</code></td><td></td></tr>
+            <tr><td>Genre</td><td><code>genre</code>, <code>genres</code>, <code>maingenre</code></td><td><code>Parent: Child</code> (or <code>-</code>, <code>/</code>, <code>&gt;</code>) or one genre</td></tr>
+            <tr><td>Subgenre</td><td><code>subgenre</code>, <code>style</code>, <code>styles</code></td><td>Beside a genre column</td></tr>
+            <tr><td>Year</td><td><code>year</code>, <code>releaseyear</code>, <code>releasedate</code></td><td>A year or a date</td></tr>
+            <tr><td>BPM</td><td><code>bpm</code>, <code>tempo</code>, <code>averagebpm</code></td><td><code>122</code> or <code>122,00</code></td></tr>
+            <tr><td>Key</td><td><code>key</code>, <code>musicalkey</code>, <code>tonality</code>, <code>initialkey</code>, <code>camelot</code>, <code>camelotkey</code></td><td>Camelot (<code>8A</code>), Open Key (<code>1m</code>) or musical (<code>Am</code>, <code>F#m</code>)</td></tr>
+            <tr><td>Tags</td><td><code>tags</code>, <code>tag</code>, <code>mytags</code>, <code>keywords</code>, <code>hashtags</code></td><td>Separated by <code>;</code>, <code>,</code>, <code>/</code> or <code>|</code>, or <code>#hashtags</code></td></tr>
+            <tr><td>Date added</td><td><code>dateadded</code>, <code>added</code>, <code>addedat</code>, <code>addeddate</code>, <code>addedon</code></td><td></td></tr>
+            <tr><td>Play count</td><td><code>playcount</code>, <code>plays</code>, <code>timesplayed</code></td><td></td></tr>
+            <tr><td>Last played</td><td><code>lastplayed</code>, <code>datelastplayed</code>, <code>lastplayedat</code>, <code>playdate</code>, <code>playdateutc</code></td><td></td></tr>
+            <tr><td>Length</td><td><code>duration</code>, <code>length</code>, <code>time</code>, <code>totaltime</code>, <code>durationms</code>, <code>lengthms</code></td><td>Seconds, milliseconds or <code>m:ss</code></td></tr>
+            <tr><td>Playlists</td><td><code>playlists</code></td><td>Separated by <code>;</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Example</h3>
+      <pre>title,artist,album,label,genre,year,bpm,key,tags,plays,playlists
+Salt Meadow,Orla Venn,Low Tides,Fernhouse,House: Deep House,2019,122,8A,deep; dusk,4,Warm up; Late</pre>
+    </main>
+  </body>
+</html>
