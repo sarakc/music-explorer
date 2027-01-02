@@ -1,0 +1,495 @@
+/* The phone layout's frame (docs/guide/navigation-and-phone.md): the tab bar
+   and More, the header upright, the player above the tab bar (one shared row in landscape) and
+   the queue full height. Every rule hangs off html.is-phone (PHONE_QUERY as the page loads); html.is-landscape (a phone
+   on its side) and html.can-back come from phone.js. The graph's phone rules are at
+   the end of graph.css. */
+
+.tab-bar-host { display: none; }
+/* A visitor's map holds one place: no tabs. */
+html.no-discover body > .tab-bar-host { display: none; }
+html.is-phone.no-discover body { --dock-h: 0px !important; }
+.tab-more a.rsh-row { text-decoration: none; }
+.settings-actions.settings-phone-only { display: none; }
+:where(html.is-phone) .settings-actions.settings-phone-only { display: flex; }
+
+/* Opening (opening.js): the palette's ground and the mark alone, until the first place is drawn. */
+html.is-opening body > * { visibility: hidden; }
+html.is-opening body::before { content: ''; position: fixed; inset: 0; background: url("../assets/brand/unified-icon.svg") center / 56px no-repeat; pointer-events: none; }
+
+/* On a phone, however wide it is turned, the tab bar is the navigation: and the title shows. */
+:where(html.is-phone) body .app-container { grid-template-columns: minmax(0, 1fr); }
+
+/* ── Tab bar: the body's third row, under the app and the player ── */
+:where(html.is-phone) .tab-bar-host {
+    display: block; position: relative; z-index: 96; grid-row: 3;
+    background: var(--bg-raised); border-top: 1px solid var(--hairline-soft);
+    padding-bottom: var(--safe-bottom);
+}
+:where(html.is-phone) .tab-bar { display: flex; }
+:where(html.is-phone) .tab-bar-item {
+    flex: 1 1 0; min-height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0 6px;
+    border: 0; background: none; font: inherit; font-size: 11px; font-weight: 500;
+    color: var(--text-dim); text-decoration: none; cursor: pointer;
+}
+:where(html.is-phone) .tab-bar-icon { width: 22px; height: 22px; }
+:where(html.is-phone) .tab-bar-label { font-size: 11.5px; line-height: 13px; white-space: nowrap; }
+:where(html.is-phone) .tab-bar-item.is-active { color: var(--accent-text, var(--accent-dim)); font-weight: 600; }
+:where(html.is-phone) .tab-bar-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* What sits along the bottom, so Info's pill and sheet clear it (graph.css): the tabs' 51px row and the player's
+   62px one, each with its hairline. The player counts only while playback is on. */
+:where(html.is-phone) body:has(> .tab-bar-host) { --dock-h: calc(51px + var(--safe-bottom)); }
+:where(html.is-phone:not([data-lacks~="playback"])) body:has(> .tab-bar-host):has(> .local-player-host:not([hidden])) { --dock-h: calc(113px + var(--safe-bottom)); }
+
+/* ── The header upright: ←, the title, and on Collection the search field and ♪ ── */
+:where(html.is-phone) .main-header { padding: calc(6px + var(--safe-top)) 12px 4px; }
+:where(html.is-phone) .top-bar { flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+:where(html.is-phone) .top-bar > div:has(> .view-title) { min-width: 0; flex: 0 1 auto; }
+:where(html.is-phone) .view-title { font-size: 1.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:where(html.is-phone) .view-subtitle { display: none; }
+/* Back is the arrow alone, and takes no room with nowhere to go; Forward is the browser's. */
+:where(html.is-phone) .top-bar-controls { display: none; }
+:where(html.is-phone) .nav-back {
+    position: relative; flex: none; width: 36px; height: 36px; justify-content: center;
+    background: var(--bg-raised); border: 1px solid var(--border); border-radius: 999px;
+}
+:where(html.is-phone) .nav-back::after { content: ''; position: absolute; inset: -4px; }
+:where(html.is-phone) .nav-back.is-empty { display: none; }
+:where(html.is-phone) .phone-card .nav-back.is-empty { display: inline-flex; }
+:where(html.is-phone) .search-container { flex: 1 1 140px; min-width: 0; max-width: none; width: auto; }
+/* The place card's field (STYLE.md, Controls: field), 44px tall: --bg, 10px radius, no border. */
+:where(html.is-phone) .search-input { height: 44px; border: 0; border-radius: 10px; background: var(--bg); box-shadow: none; }
+:where(html.is-phone) .search-input:hover { border-color: transparent; }
+:where(html.is-phone) .search-input:focus { border-color: transparent; box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent); }
+:where(html.is-phone) .top-bar { margin-top: -3px; margin-bottom: 3px; }
+:where(html.is-phone) .listen-btn { min-width: 36px; min-height: 36px; }
+/* Collection and Playlists draw no title: the tab bar marks the section, and the list has its own heading. */
+:where(html.is-phone) .main-header:is([data-section="collection"], [data-section="gigs"]) .top-bar > div:has(> .view-title) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* The views scroll sideways under a fade; ☆, Filter and ⋯ stay at the row's right. */
+:where(html.is-phone) .section-tabs { flex-wrap: nowrap; gap: 0; overflow-x: auto; scrollbar-width: none; margin-bottom: 0.5rem; scroll-padding: 0 172px 0 0; }
+:where(html.is-phone) .section-tabs::-webkit-scrollbar { display: none; }
+:where(html.is-phone) .section-tab { flex: none; min-height: 44px; }
+:where(html.is-phone) .tab-controls { position: sticky; right: 0; flex: none; gap: 0; padding: 0; min-height: 44px; background: var(--bg-raised); }
+:where(html.is-phone) .tab-controls::before { content: ''; position: absolute; right: 100%; top: 0; bottom: 1px; width: 24px; background: linear-gradient(to right, transparent, var(--bg-raised)); pointer-events: none; }
+/* A control looks 30px high and takes a touch 44px high. */
+:where(html.is-phone) .tab-controls .ctl { position: relative; min-width: 44px; min-height: 30px; justify-content: center; }
+:where(html.is-phone) .tab-controls .ctl::after { content: ''; position: absolute; inset: -7px 0; }
+/* The last row scrolls clear of Info's line or third, which stands over the page (`--info-covered`, info-sheet.js). */
+:where(html.is-phone) .main-scroll { padding: 12px 12px calc(16px + var(--info-covered, 0px)); }
+:where(html.is-phone) .playlist-dialog :is(select, button, input:not([type="checkbox"])) { min-height: 44px; }
+/* Safari zooms the page on a field under 16px. */
+:where(html.is-phone) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), :where(html.is-phone) select, :where(html.is-phone) textarea { font-size: 16px; }
+
+/* ── The player: compact, above the tab bar ── */
+:where(html.is-phone) .local-player { height: 61px; grid-template-columns: minmax(0, 1fr) auto; gap: 4px; padding: 2px 4px 0 12px; }
+:where(html.is-phone) .local-player-secondary,
+:where(html.is-phone) .local-player [data-player-action="shuffle"],
+:where(html.is-phone) .local-player [data-player-action="previous"] { display: none; }
+/* The playing track's name comes first: ♡, Stash and the album stay in the row's ⋯ menu and in Info.
+   The queue's source shows after the artist: a press goes back to it (the map's subgraph with its depth and trail). */
+:where(html.is-phone) .local-player [data-player-mark="heart"],
+:where(html.is-phone) .local-player [data-player-action="stash"],
+:where(html.is-phone) .local-player-album { display: none; }
+:where(html.is-phone) .local-player-source { position: relative; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+:where(html.is-phone) .local-player-source::after { content: ''; position: absolute; inset: -12px 0; }
+:where(html.is-phone) .local-player-copy { flex: 1 1 0; }
+:where(html.is-phone) .local-player-transport { gap: 0; }
+:where(html.is-phone) .local-player-icon { width: 44px; height: 44px; padding: 13px; }
+:where(html.is-phone) .local-player-toggle { width: 44px; height: 44px; }
+
+/* ── Upright, the bar is the cover, the title over the artist, play or pause, and next; its top edge
+   is the scrubber. A tap on it opens Now playing (below). ── */
+html:not(.is-landscape):where(.is-phone) .local-player-host:not(.is-now-playing) :is([data-player-mark], .local-player-viz, [data-player-action="queue"]) { display: none; }
+/* Its top edge is the scrubber: drag the line (or its thumb) to move through the track. The hit area is
+   24px tall, mostly above the bar, so a tap on the title still opens Now playing. */
+html:not(.is-landscape):where(.is-phone) .local-player-host:not(.is-now-playing) .local-player-seek { top: -14px; height: 24px; background-position: 0 12.5px; touch-action: none; }
+/* No thumb at rest: the line is progress, and the thumb comes with a drag. */
+html:not(.is-landscape):where(.is-phone) .local-player-host:not(.is-now-playing) .local-player .local-player-seek:not(:active, :focus-visible)::-webkit-slider-thumb { opacity: 0; }
+html:not(.is-landscape):where(.is-phone) .local-player-host:not(.is-now-playing) .local-player .local-player-seek:not(:active, :focus-visible)::-moz-range-thumb { opacity: 0; }
+html:not(.is-landscape):where(.is-phone) .local-player-host:not(.is-now-playing) .local-player-seek:is(:active, :focus-visible) { background-position: 0 11.5px; }
+html:not(.is-landscape):where(.is-phone) .local-player-host:not(.is-now-playing) .local-player-copy { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); line-height: 1.3; cursor: pointer; }
+html:not(.is-landscape):where(.is-phone) .local-player-host:not(.is-now-playing) .local-player-source { font-size: 12.5px; }
+html:not(.is-landscape):where(.is-phone) .local-player-host:not(.is-now-playing) .local-player-title { grid-column: 1 / -1; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
+html:not(.is-landscape):where(.is-phone) .local-player-host:not(.is-now-playing) :is(.local-player-artist, .local-player-status) { overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; }
+html:not(.is-landscape):where(.is-phone) .local-player-host:not(.is-now-playing) .local-player-artist::before { content: none; }
+html:not(.is-landscape):where(.is-phone) .local-player-host:not(.is-now-playing) .local-player-status:not(:empty)::before { content: '·'; margin: 0 5px; }
+/* The bar has two lines: a status ("Not on Navidrome") takes the source's place, not a third line. */
+html:not(.is-landscape):where(.is-phone) .local-player-host:not(.is-now-playing) .local-player-copy:has(.local-player-status:not(:empty)) .local-player-source { display: none; }
+html:not(.is-landscape):where(.is-phone) .local-player-host:not(.is-now-playing) .local-player-copy:has(.local-player-status:not(:empty)) { grid-template-columns: fit-content(50%) minmax(0, 1fr); }
+/* A touch leaves its hover behind on the name it landed on: the player's names keep their ink. */
+:where(html.is-phone) .local-player .entity-link:hover { color: inherit; border-bottom-color: transparent; }
+.local-player-menu, .local-player-stand { display: none; }
+:where(html.is-phone) .queue-menu-btn { opacity: 1; position: relative; }
+:where(html.is-phone) .queue-menu-btn::after { content: ''; position: absolute; inset: -9px; }
+:where(html.is-phone) .queue-row { min-height: 48px; }
+
+/* ── Landscape (a phone on its side): the player and the tab bar share one row ── */
+html.is-landscape:where(.is-phone) body { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr) auto; }
+html.is-landscape:where(.is-phone) .app-container { grid-column: 1 / -1; }
+html.is-landscape:where(.is-phone) .local-player-host { grid-row: 2; grid-column: 1; }
+html.is-landscape:where(.is-phone) .tab-bar-host { grid-row: 2; grid-column: 2; padding-bottom: 0; border-left: 1px solid var(--hairline-soft); }
+html.is-landscape:where(.is-phone) body:not(:has(> .local-player-host:not([hidden]))) .tab-bar-host { grid-column: 1 / -1; border-left: 0; }
+html.is-landscape:where(.is-phone) .tab-bar-item { flex: none; min-height: 44px; padding: 0 14px; flex-direction: row; gap: 6px; font-size: 13px; }
+html.is-landscape:where(.is-phone) .local-player-host:not(.is-now-playing) .local-player { height: 44px; }
+/* The body also pads the home bar. */
+html.is-landscape:where(.is-phone) body:has(> .tab-bar-host),
+html.is-landscape:where(.is-phone) body:has(> .tab-bar-host):has(> .local-player-host) { --dock-h: calc(45px + var(--safe-bottom) + var(--strip-h, 0px)); }
+
+/* ── The current gig (working-strip.js): folded, a card at the foot beside the map's or the table's tools; unfolded, over the row ── */
+html.is-phone:not(.is-landscape) .working-strip:not([hidden]) {
+    position: fixed; z-index: 90; left: 8px; right: 8px; bottom: calc(var(--dock-h, 0px) + var(--info-covered, 0px) + 8px); box-sizing: border-box; overflow: hidden;
+    background: var(--bg-raised); border: 1px solid var(--hairline-soft); border-radius: 14px; box-shadow: 0 3px 12px var(--overlay-soft); transition: bottom 200ms ease;
+}
+/* The tools' card: five over a map, three over a table; its padding, borders and the 8px between. */
+html.is-phone:not(.is-landscape) body:has(.atlas-host.is-atlas:not([hidden])) .working-strip:has([data-ws-fold][aria-expanded="false"]) { right: calc(5 * var(--tool) + 20px); }
+html.is-phone.has-phone-card:not(.is-landscape) .working-strip:has([data-ws-fold][aria-expanded="false"]) { right: calc(3 * var(--tool) + 20px); }
+/* Folded over the map there is room for the name alone. */
+html.is-phone:not(.is-landscape) body:has(.atlas-host.is-atlas:not([hidden])) .working-strip:has([data-ws-fold][aria-expanded="false"]) .ws-other { display: none; }
+html.is-phone:not(.is-landscape) .working-strip .ws-fold { min-height: 46px; padding-right: 8px; justify-content: space-between; font-size: 15px; }
+html.is-phone:not(.is-landscape) .working-strip .ws-lanes { flex-direction: column; flex-wrap: nowrap; }
+html.is-phone:not(.is-landscape) .working-strip .ws-lane { flex: none; width: 100%; font-size: 16px; }
+html.is-phone:not(.is-landscape) .working-strip .ws-lane .ws-n { margin-left: auto; }
+html.is-phone:not(.is-landscape):not(.has-phone-card) body:has(> .working-strip:not([hidden])) .main-scroll { padding-bottom: calc(76px + var(--info-covered, 0px)); }
+/* A gig page's open ⋯ menu reaches past the unfolded card, which steps aside until it closes. */
+html.is-phone:not(.is-landscape) body:has(.op-actions .pl-more[open]) .working-strip { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .working-strip { transition: none !important; } }
+html.is-landscape:where(.is-phone) body:has(> .working-strip:not([hidden])) { grid-template-rows: minmax(0, 1fr) auto auto; }
+html.is-landscape:where(.is-phone) body:has(> .working-strip:not([hidden])) > .local-player-host { grid-row: 3; }
+html.is-landscape:where(.is-phone) body:has(> .working-strip:not([hidden])) > .tab-bar-host { grid-row: 3; }
+html.is-landscape:where(.is-phone) .working-strip { grid-row: 2; grid-column: 1 / -1; position: relative; z-index: 96; background: var(--bg-raised); }
+:where(html.is-phone) .ws-head { padding: 0 6px 0 12px; }
+:where(html.is-phone) .ws-fold, :where(html.is-phone) .ws-other { min-height: 44px; }
+:where(html.is-phone) .ws-other { width: 44px; }
+/* The scrubber's hit area reaches 14px above the player. */
+:where(html.is-phone) .ws-lanes { max-height: min(34vh, 250px); /* a row half shown says there are more */ padding: 0 12px 14px; }
+:where(html.is-phone) .ws-lane { min-height: 44px; font-size: 14px; }
+:where(html.is-phone) :is(.ws-more, .ws-near, .ws-from, .ws-show) { min-height: 44px; font-size: 14px; }
+:where(html.is-phone) .ws-show { padding-block: 12px; }
+html.is-phone .fit-add label { min-height: 44px; }
+:where(html.is-phone) .ws-more, :where(html.is-phone) .ws-row .nr-act { min-width: 44px; min-height: 44px; }
+/* A New Releases row: Shortlist and ⋯ at its right, the date and the library's dot under the names. */
+html.is-phone .nr-row:not(.sl-row) { grid-template-columns: 44px max-content minmax(0, 1fr) auto; grid-template-areas: "cover main main acts" "cover date own acts"; }
+html.is-phone .nr-row:not(.sl-row) > .nr-cover { grid-area: cover; }
+html.is-phone .nr-row:not(.sl-row) > .nr-main { grid-area: main; }
+html.is-phone .nr-row:not(.sl-row) > .nr-date { grid-area: date; }
+html.is-phone .nr-row:not(.sl-row) > .nr-owned { grid-area: own; justify-items: start; }
+html.is-phone .nr-row:not(.sl-row) > .nr-actions { grid-area: acts; margin: 0; flex-wrap: nowrap; }
+html.is-phone .nr-row:not(.sl-row) .nr-act { min-width: 44px; min-height: 44px; }
+html.is-phone .nr-more { font-size: 18px; }
+:where(html.is-phone) .notification-undo { min-width: 44px; min-height: 44px; margin: -12px 0; }
+html.is-phone .notification-close { width: 44px; height: 44px; margin: -8px -8px -8px auto; }
+html.is-phone .notes-clear { min-width: 44px; height: 44px; }
+/* An outside release in Info: preview, Shortlist and Dismiss at a thumb's size. */
+:where(html.is-phone) .rp-body .dp-actions { gap: 0; margin-left: -12px; }
+:where(html.is-phone) .rp-body .dp-actions > button { min-width: 44px; min-height: 44px; }
+:where(html.is-phone) .ws-open { max-height: min(30vh, 220px); padding: 0 12px 14px; }
+/* On its side there is height for one row: the playlists run on beside the name and scroll sideways. */
+html.is-landscape:where(.is-phone) .working-strip:not([hidden]) { display: flex; align-items: center; }
+html.is-landscape:where(.is-phone) .ws-head { flex: 0 1 auto; min-width: 0; max-width: 45%; }
+html.is-landscape:where(.is-phone) .ws-lanes { flex: 1; min-width: 0; flex-wrap: nowrap; overflow: auto hidden; padding: 0 12px 0 0; scrollbar-width: none; }
+html.is-landscape:where(.is-phone) .ws-lane { flex: none; }
+
+/* ── Part 3: one column on every screen ── */
+.row-menu-btn { display: none; }
+/* Pages without a search field keep their title at the start. */
+:where(html.is-phone) .top-bar { justify-content: flex-start; }
+
+/* Track lists (Collection's, entity pages', the viewer's): title, then artist · album, the BPM at the right; a tap
+   plays, ⋯ is the menu (phone-rows.js). Other library tables keep their columns. */
+:where(html.is-phone) .track-table thead { display: none; }
+:where(html.is-phone) .track-table, :where(html.is-phone) .track-table tbody { display: block; width: 100%; }
+:where(html.is-phone) .track-table tr.vt-spacer, :where(html.is-phone) .track-table tr.vt-spacer > td { display: block; padding: 0; border: 0; }
+:where(html.is-phone) .track-table tr.library-table-row {
+    display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr) auto 44px;
+    grid-template-areas: "title title bpm menu" "artist album bpm menu";
+    /* Two equal halves, the title on the floor of the first and its artist line on the ceiling
+       of the second: the pair reads as one row, with the space above and below it. */
+    grid-template-rows: 1fr 1fr; row-gap: 0;
+    align-items: start; height: 48px; padding: 0 0 0 4px; line-height: 1.3; border-bottom: 1px solid transparent;
+    -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none;
+}
+/* min-height: the desktop table's 40px cell floor would push the two lines of a row apart. */
+:where(html.is-phone) .track-table tr.library-table-row > td { display: none; padding: 0; border: 0; height: auto; min-height: 0; }
+:where(html.is-phone) .track-table tr.library-table-row > td[data-col="title"],
+:where(html.is-phone) .track-table tr.library-table-row > td[data-col="artist"],
+:where(html.is-phone) .track-table tr.library-table-row > td[data-col="album"] { display: block; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:where(html.is-phone) .track-table td[data-col="title"] { grid-area: title; align-self: end; font-size: 15px; color: var(--text); }
+:where(html.is-phone) .track-table td[data-col="artist"] { grid-area: artist; font-size: 13px; color: var(--text-dim); }
+:where(html.is-phone) .track-table td[data-col="album"] { grid-area: album; font-size: 13px; color: var(--text-faint); }
+:where(html.is-phone) .track-table td[data-col="album"]:not(:empty)::before { content: '\00a0·\00a0'; }
+:where(html.is-phone) .track-table tr.library-table-row > td[data-col="bpm"]:not(:empty) { display: block; grid-area: bpm; align-self: center; padding-left: 10px; font-size: 13px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+/* Sorted by key, the second line shows that value instead of the album. */
+:where(html.is-phone) .track-table[data-sort="key"] tr.library-table-row:has(> td[data-col="key"]) > td[data-col="album"],
+:where(html.is-phone) .track-table[data-sort="camelot"] tr.library-table-row:has(> td[data-col="camelot"]) > td[data-col="album"] { display: none; }
+:where(html.is-phone) .track-table[data-sort="key"] tr.library-table-row > td[data-col="key"],
+:where(html.is-phone) .track-table[data-sort="camelot"] tr.library-table-row > td[data-col="camelot"] { display: block; grid-area: album; min-width: 0; white-space: nowrap; overflow: hidden; font-size: 13px; color: var(--text-faint); }
+:where(html.is-phone) .track-table[data-sort="key"] td[data-col="key"]:not(:empty)::before,
+:where(html.is-phone) .track-table[data-sort="camelot"] td[data-col="camelot"]:not(:empty)::before { content: '\00a0·\00a0'; }
+/* The playing row keeps its accent; a selected row is the Mac's light tint with the accent edge, as one band. */
+:where(html.is-phone) .track-table tr.row-playing > td { color: var(--accent-text, var(--accent-dim)); }
+html.is-phone .track-table tr.library-table-row.row-selected { background: color-mix(in srgb, var(--accent) 14%, transparent); box-shadow: inset 3px 0 0 var(--accent); }
+html.is-phone .track-table tr.library-table-row.row-selected > td { background: none; }
+html.is-phone .track-table tr.library-table-row.row-selected:not(.row-playing) > td[data-col="title"] { color: var(--text); }
+html.is-phone .track-table tr.library-table-row.row-selected:not(.row-playing) > td:is([data-col="artist"], [data-col="album"]) { color: var(--text-dim); }
+:where(html.is-phone) .track-table tr.library-table-row > td[data-col="__menu"] { display: grid; grid-area: menu; place-items: center; align-self: center; }
+/* The whole row plays: its names are links on the desktop, here ⋯ opens the artist or label. */
+:where(html.is-phone) .track-table tr.library-table-row > td:not([data-col="__menu"]) * { pointer-events: none; }
+/* Suggested keeps its + beside ⋯, in reach of a thumb. */
+html.is-phone .is-gig-contents .sug-add { position: relative; width: 44px; height: 44px; border: 0; }
+html.is-phone .is-gig-contents .sug-add::before { content: ""; position: absolute; inset: 9px; border: 1px solid var(--text-faint); border-radius: 50%; }
+:where(html.is-phone) .sug-table .track-table tr.library-table-row { grid-template-columns: minmax(0, max-content) minmax(0, 1fr) auto 44px 44px; grid-template-areas: "title title bpm add menu" "artist album bpm add menu"; }
+:where(html.is-phone) .sug-why-box { max-width: 100%; padding: 0 12px 12px 4px; font-size: 14px; }
+:where(html.is-phone) .sug-table .track-table tr.library-table-row > td[data-col="__add"] { display: grid; grid-area: add; place-items: center; align-self: center; }
+:where(html.is-phone) .sug-table .track-table tr.library-table-row > td[data-col="__add"] * { pointer-events: auto; }
+/* Menus on a phone: no keyboard hints, rows a thumb can hit. */
+:where(html.is-phone) .row-context-menu kbd { display: none; }
+:where(html.is-phone) .row-context-menu { max-height: calc(var(--view-h) - 8px); overflow-y: auto; overscroll-behavior: contain; }
+:where(html.is-phone) .row-context-menu .row-context-item { min-height: 44px; }
+:where(html.is-phone) .row-menu-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--text-dim); font: inherit; font-size: 18px; cursor: pointer; }
+:where(html.is-phone) .row-menu-btn:active { background: var(--bg-hover); }
+
+/* Artists, Albums, Labels and Tags: one column of rows. */
+:where(html.is-phone) .index-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+:where(html.is-phone) .entity-tile {
+    display: grid; grid-template-columns: 36px minmax(0, 1fr); grid-template-areas: "art name" "art sub";
+    column-gap: 10px; align-items: center; min-height: 48px; padding: 5px 0; line-height: 1.3; border-bottom: 1px solid var(--hairline-soft);
+}
+:where(html.is-phone) .entity-tile-art { grid-area: art; width: 36px; margin: 0; }
+:where(html.is-phone) .entity-tile-name { grid-area: name; }
+:where(html.is-phone) .entity-tile-sub { grid-area: sub; }
+/* A row is selected as a table row is: a 9% accent tint with a 3px accent edge at its left. A long-press is ours, not the link's. */
+:where(html.is-phone) .index-grid .entity-tile[data-key] { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; margin-inline: -10px; padding-inline: 10px; }
+:where(html.is-phone) .index-grid .entity-tile.is-selected { background: color-mix(in srgb, var(--accent) 9%, transparent); box-shadow: inset 3px 0 0 var(--accent); }
+:where(html.is-phone) .index-grid .entity-tile.is-selected .entity-tile-art { outline: none; }
+/* Favorites' page: tiles stay tiles, two to a row, ★ always shown. */
+:where(html.is-phone) .fav-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; }
+:where(html.is-phone) .fav-tile .entity-tile { display: flex; min-height: 0; padding: 0; gap: 2px; align-items: stretch; border: 0; }
+:where(html.is-phone) .fav-tile .entity-tile-art { width: auto; margin-bottom: 5px; }
+:where(html.is-phone) .fav-tile:has(.fav-tile-star) :is(.entity-tile-name, .entity-tile-sub) { padding-right: 30px; }
+:where(html.is-phone) .fav-tile-star { right: -8px; bottom: -3px; width: 44px; height: 44px; opacity: 1; }
+:where(html.is-phone) .fav-new::after { inset: -14px; }
+:where(html.is-phone) .fav-more { min-height: 44px; }
+:where(html.is-phone) .fav-tags .chip-s { height: 36px; padding: 0 14px; font-size: 14px; }
+
+/* The gig panel, Suggested and the Gigs headings: ⋯ and + are finger-sized. */
+:where(html.is-phone) .gp-track .row-menu-btn { width: 40px; height: 40px; }
+:where(html.is-phone) .sug-add, :where(html.is-phone) .sug-word { min-width: 44px; min-height: 44px; }
+
+/* Listen: a sheet across the top of the page. */
+:where(html.is-phone) .listen-sheet {
+    position: fixed; top: calc(56px + var(--safe-top)); left: 8px; right: 8px; width: auto; max-width: none;
+    max-height: calc(var(--view-h) - 200px);
+}
+
+/* The mini player gains no Tags: Info's sheet holds them. */
+:where(html.is-phone) .local-player-tags, :where(html.is-phone) .tags-panel { display: none; }
+
+/* Info's editor: labels over their fields; the Save line's buttons full size. */
+:where(html.is-phone) .detail-panel .ed { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+:where(html.is-phone) .detail-panel .ed .in { min-height: 40px; }
+:where(html.is-phone) .detail-panel .info-save button { min-height: 44px; padding: 0 14px; }
+:where(html.is-phone) .tags-ctl .tg-add { min-height: 40px; }
+
+/* Touch shows what hover shows on the desktop. */
+@media (hover: none) {
+    .filter-pill .x { opacity: 1; }
+    .chart-sel-pill .chart-sel-pill-x { opacity: 1; }
+    .tags-ctl .tg-x { opacity: 1; }
+    .bc-diff-link, .lg-refresh { opacity: 1; }
+    .tool-chip .tool-x { display: inline; }
+}
+
+/* The seek bar's thumb shows without hover on touch screens. */
+@media (hover: none) {
+    .local-player .local-player-seek::-webkit-slider-thumb { opacity: 1; }
+    .local-player .local-player-seek::-moz-range-thumb { opacity: 1; }
+}
+
+/* ── Info's line, upright (info-line.js): at rest the sheet shows one row, the row picked. Raised, it shows Info's own card. ── */
+html.is-phone:not(.is-landscape) .info-sheet .rs-line { display: flex; }
+html.is-phone:not(.is-landscape) .info-sheet .rs-line > .rs-line-part:not([hidden]) { flex: 1 1 0; min-width: 0; box-sizing: border-box; }
+/* At full the card sits close under the sheet's ← band. */
+html.is-phone:not(.is-landscape) .info-sheet[data-snap="full"] .detail-panel .info .ig-thing { padding-top: 6px; }
+
+/* At 320px the row's buttons share what the name leaves. */
+@media (max-width: 340px) { html.is-phone:not(.is-landscape) .info-sheet .rs-line .il-btn { width: 36px; } }
+
+/* ── Modal sheets: a row's ⋯ and Filter (modal-sheet.js). One <bottom-sheet> in a <dialog> over a
+   scrim; the dialog is beside the page, so the menus the app mounts on the body open over it. ── */
+.modal-sheet-host { position: fixed; inset: 0; z-index: 900; pointer-events: none; }
+.modal-sheet-scrim { position: absolute; inset: 0; background: color-mix(in srgb, var(--overlay) 55%, transparent); opacity: 0; transition: opacity 0.25s ease; }
+.modal-sheet-host.is-open .modal-sheet-scrim { opacity: 1; pointer-events: auto; }
+dialog.modal-sheet { color: var(--text); transition-duration: 0.28s; }
+.modal-sheet bottom-sheet {
+    --sheet-max-height: calc(var(--view-h) - var(--safe-top) - 10px);
+    --sheet-background: var(--bg-raised); --sheet-border-radius: 16px;
+}
+.modal-sheet bottom-sheet::part(sheet) { cursor: auto; box-shadow: 0 -10px 30px var(--overlay-soft); }
+.modal-sheet bottom-sheet::part(header) { min-height: 16px; pointer-events: none; }
+.modal-sheet-host.is-full bottom-sheet::part(header) { min-height: 48px; }
+.modal-sheet bottom-sheet:focus { outline: none; }
+.modal-sheet bottom-sheet::part(handle) { outline: none; width: 38px; height: 5px; margin: 6px auto 0; border-radius: 3px; background: color-mix(in oklab, var(--text) 22%, transparent); }
+.modal-sheet bottom-sheet::part(content) { padding: 0; }
+.modal-sheet-body { padding: 0 12px calc(12px + var(--safe-bottom)); }
+/* The pickers and menus a sheet's controls open sit over it; the app's dialogs (1000 and up) do already. */
+html.sheet-open :is(.facet-pop, .crate-menu) { z-index: 950; }
+@media (prefers-reduced-motion: reduce) {
+    dialog.modal-sheet, .modal-sheet-scrim { transition: none; }
+}
+/* A phone on its side: the same sheets are panels on the right, as wide as Info's. */
+html.is-landscape .modal-sheet bottom-sheet { left: auto; width: min(380px, 55%); --sheet-max-height: var(--view-h); --sheet-border-radius: 16px 0 0 16px; }
+
+/* A row's ⋯ (row-sheet.js): what it is about, one row of quick actions, the rest as rows, the site row. */
+.row-sheet { display: flex; flex-direction: column; gap: 10px; padding-top: 4px; }
+.rsh-head { min-width: 0; padding: 0 4px; }
+.rsh-title { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rsh-sub { margin-top: 2px; font-size: 13px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rsh-quick { display: flex; gap: 6px; }
+.rsh-q {
+    flex: 1 1 auto; min-width: 44px; min-height: 44px; padding: 0 8px; white-space: nowrap;
+    border: 1px solid var(--hairline-soft); border-radius: 10px; background: var(--bg); color: var(--text);
+    font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.rsh-q:active, .rsh-row:active { background: var(--bg-hover); }
+.rsh-q:not(.rsh-mark) { display: inline-grid; place-items: center; padding: 0; color: var(--text-dim); }
+.rsh-mark { flex: 0 0 44px; padding: 0; font-size: 17px; line-height: 1; }
+.rsh-mark.is-on { color: var(--accent-dim); }
+.rsh-rows { display: flex; flex-direction: column; }
+.rsh-rows .fav-sub { display: flex; flex-direction: column; padding-left: 12px; }
+.rsh-rows .fav-sub[hidden] { display: none; }
+.rsh-row {
+    min-height: 48px; display: flex; align-items: center; justify-content: flex-start; gap: 8px; padding: 0 4px;
+    border: 0; border-radius: 10px; background: none; color: var(--text); font: inherit; font-size: 15px; text-align: left; cursor: pointer;
+}
+.rsh-row.fav-sub-toggle { justify-content: space-between; }
+
+/* Filter (filter-sheet.js): the band's own markup, with room for a thumb. Saved filters are one row that scrolls sideways. */
+.filter-sheet .filter-band { margin: 0; padding: 0; border-top: 0; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.filter-sheet .band-label { margin-top: 8px; }
+.filter-sheet .filter-band .row { gap: 8px; }
+/* The saved filters' row is the one that holds their chips: with none saved (the viewer), the facets' row comes first and wraps. */
+.filter-sheet .filter-band > .row:has(> .chip-s) { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -12px; padding: 0 12px; }
+.filter-sheet .filter-band > .row:has(> .chip-s)::-webkit-scrollbar { display: none; }
+.filter-sheet .chip-s { flex: none; height: 36px; padding: 0 14px; font-size: 14px; }
+.filter-sheet .filter-band .filter-select, .filter-sheet .filter-band .filter-bpm { height: 40px; font-size: 15px; }
+.filter-sheet .band-more { min-height: 40px; }
+.filter-sheet .band-foot { margin-top: 8px; min-height: 44px; font-size: 14px; }
+.filter-sheet .band-foot button { min-height: 44px; padding: 0 10px; }
+
+/* The Distribution strip over Tracks' table: its bars, Show more and Hide are a finger tall. */
+:where(html.is-phone) :is(.mini-chart-row, .mini-chart-expand, .distribution-toggle) { min-height: 44px; }
+:where(html.is-phone) :is(.mini-chart-expand, .distribution-toggle) { padding-inline: 12px; }
+
+/* ── Now playing (now-playing.js): the player's own element in a full sheet, with the queue under
+   it on its own ground. A stand keeps the bar's row in the dock meanwhile. ── */
+:where(html.is-phone) .local-player-stand { display: block; height: 62px; }
+html.is-landscape:where(.is-phone) .local-player-stand { height: 45px; }
+.now-playing .local-player-host { position: static; border: 0; background: none; z-index: auto; }
+.now-playing .local-player { height: auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; padding: 0 4px; justify-items: center; align-items: center; }
+.now-playing .local-player-track { display: contents; }
+.now-playing .local-player-art-wrap { order: 1; grid-column: 1 / -1; flex: none; width: min(100%, 320px, 40vh); height: auto; aspect-ratio: 1; margin: 0 0 16px; border-radius: 12px; }
+.now-playing .local-player-art-placeholder::before { inset: 25%; }
+.now-playing .local-player-art-placeholder::after { left: calc(50% - 2px); top: calc(50% - 2px); }
+.now-playing .local-player-copy { order: 2; grid-column: 1 / -1; justify-self: stretch; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; white-space: normal; font-size: 15px; }
+.now-playing .local-player-title { font-size: 20px; line-height: 1.25; }
+.now-playing .local-player-album:not([hidden]) { display: block; }
+.now-playing :is(.local-player-artist, .local-player-album, .local-player-status)::before { content: none; }
+.now-playing .local-player .local-player-seek {
+    order: 3; grid-column: 1 / -1; position: static; width: 100%; height: 44px; margin-top: 6px;
+    background-size: 100% 4px; background-position: 0 20px; border-radius: 0;
+}
+.now-playing .local-player .local-player-seek::-webkit-slider-thumb { opacity: 1; width: 16px; height: 16px; }
+.now-playing .local-player .local-player-seek::-moz-range-thumb { opacity: 1; width: 13px; height: 13px; }
+.now-playing .local-player-secondary { order: 4; grid-column: 1 / -1; justify-self: stretch; display: flex; margin-top: -10px; }
+.now-playing .local-player-volume { display: none; }
+/* Elapsed at the left, the total at the right: the slash between them is not drawn. */
+.now-playing .local-player-time { flex: 1; display: flex; justify-content: space-between; font-size: 0; }
+.now-playing .local-player-time > span { font-size: 12px; }
+.now-playing .local-player-of { display: none; }
+.now-playing .local-player-transport { order: 5; grid-column: 1 / -1; justify-self: stretch; justify-content: space-between; padding: 10px 6px; }
+.now-playing .local-player :is([data-player-action="shuffle"], [data-player-action="previous"]) { display: inline-flex; }
+.now-playing .local-player [data-player-action="queue"] { display: none; }
+.now-playing .local-player-toggle { width: 64px; height: 64px; padding: 20px; }
+.now-playing .local-player-transport .local-player-icon { width: 48px; height: 48px; padding: 13px; }
+.now-playing :is(.local-player-mark, .local-player-tags, .local-player-viz, .local-player-menu) { order: 6; margin: 0; width: 44px; height: 44px; }
+/* The tag shape after ♡ (player-tags.js): it opens Info on the track, Add tag… focused. With it
+   the row is five: ☆ ♡ tag wave ⋯. */
+.now-playing .local-player-tags:not([hidden]) { display: inline-flex; }
+.now-playing .local-player:has(.local-player-tags:not([hidden])) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.now-playing .local-player-mark:not([hidden]), .now-playing .local-player-menu { display: inline-flex; }
+.now-playing .local-player-mark { font-size: 19px; }
+.now-playing .local-player-menu { padding: 0; font-size: 18px; line-height: 1; }
+/* On its side the sheet is a panel: the cover sits beside the names, so the transport is in view. */
+html.is-landscape .now-playing .local-player-art-wrap { grid-column: 1; width: 100%; margin: 0; border-radius: 8px; }
+html.is-landscape .now-playing .local-player-copy { grid-column: 2 / -1; padding-left: 12px; font-size: 14px; }
+html.is-landscape .now-playing .local-player-title { font-size: 17px; }
+html.is-landscape .now-playing .local-player-transport { padding: 4px 6px; }
+/* The queue: the panel's own body, with no title, close or Now row of its own. */
+.now-playing .queue-panel { position: relative; inset: auto; width: auto; max-height: none; margin: 14px -12px calc(-12px - var(--safe-bottom)); padding: 0 0 var(--safe-bottom); border: 0; border-radius: 0; box-shadow: none; background: var(--bg); }
+.now-playing .queue-panel-head { padding: 4px 6px 0 16px; border-bottom: 0; justify-content: flex-end; }
+.now-playing .queue-panel-head h2, .now-playing [data-queue-action="close"], .now-playing .queue-now { display: none; }
+.now-playing .queue-panel-body { overflow: visible; border-radius: 0; }
+
+/* Gigs: the list, or an open playlist on its own; the header's ‹ leads back (playlists-view.js). */
+:where(html.is-phone) .pl-view[data-open] > .pl-list,
+:where(html.is-phone) .pl-view:not([data-open]) > .pl-detail { display: none; }
+/* A gig's playlists on its page, between its actions and its tracks: the tree's rows, each a whole-width touch. */
+html.is-phone .pl-head { min-height: 56px; }
+html.is-phone .pl-head h2 { font-size: 22px; }
+/* A gig page's four controls stay on one row at 390. */
+html.is-phone .pl-page .op-actions { gap: 4px; }
+html.is-phone .pl-page .op-actions .lp-action { padding-inline: 9px; }
+html.is-phone .op-actions .lp-action { min-height: 44px; min-width: 44px; font-size: 15px; }
+.pl-gig-playlists { margin: 0 0 12px; font-size: 14px; }
+.pl-gig-playlists .pl-caret-gap { display: none; }
+.pl-gig-playlists .pl-row { position: relative; min-height: 44px; box-sizing: border-box; gap: 10px; padding: 0 4px; }
+.pl-gig-playlists .pl-name::after { content: ''; position: absolute; inset: 0; }
+
+/* The phone's table wears the map's card (phone-card.js): ‹, Search, the kind and Map | Table in one place on
+   both; the header's search field, kind tabs and Filter make way. */
+.phone-card[hidden], .phone-card :is([data-phone-kind], .bar-line, .bar-row)[hidden] { display: none; }
+:where(html.is-phone) .phone-card { align-self: flex-start; }
+:where(html.is-phone).has-phone-card .top-bar > :not(.phone-card),
+:where(html.is-phone).has-phone-card #sectionTabs { display: none; }
+:where(html.is-phone).has-phone-card .main-header { padding: 0; }
+:where(html.is-phone).has-phone-card .top-bar { margin: 0; }
+:where(html.is-phone).has-phone-card .main-header .filter-line-host:not([hidden]) { padding: 0 8px 6px; }
+/* Charts wears the bar's first row, and Favorites' page its name under that; what is staged keeps its line under it. */
+.phone-card.is-favorites .bar-line > :not(.phone-card-new) { display: none; }
+:where(html.is-phone).has-charts-card .top-bar > :not(.phone-card),
+:where(html.is-phone).has-charts-card #sectionTabs :is(.section-tab, .tab-controls),
+:where(html.is-phone).has-charts-card #sectionTabs:not(:has(.section-tab-apply)) { display: none; }
+:where(html.is-phone).has-charts-card .main-header { padding: 0; background: var(--bg); border-bottom-color: transparent; }
+:where(html.is-phone).has-charts-card .top-bar { margin: 0; }
+/* The list starts close under the bar, a row's worth of rows nearer. */
+:where(html.is-phone).has-phone-card .main-scroll { padding-top: 2px; }
+/* The bar floats over the table's ground as over the map's. */
+:where(html.is-phone).has-phone-card .main-header { background: var(--bg); border-bottom-color: transparent; }
+
+html.is-phone .pl-tree .pl-row { min-height: 44px; padding-block: 0; }
+html.is-phone .pl-tree :is(.pl-caret, .pl-caret-gap) { width: 44px; }
+html.is-phone .pl-row-more { width: 44px; height: 44px; }
+/* A gig's page: the row opens its playlist, its ⋯ its menu. */
+.pl-gig-playlists .pl-row-more { position: relative; z-index: 1; }
+/* Folded, the card's name needs the room; a long press has the menu there. */
+html.is-phone:not(.is-landscape) .working-strip:has([data-ws-fold][aria-expanded="false"]) .pl-row-more { display: none; }
+html.is-phone .pl-tree :is(.pl-caret, .pl-name) { min-height: 44px; line-height: 44px; }
+html.is-phone :is(.dt-kind, .dt-empty .btn-link, .gp-start button) { min-height: 44px; }
+
+/* A playlist's picker keeps the selection count, search and commit within reach. */
+html.is-phone .enrich-backdrop:has(.gig-picker-dialog, .gig-create-dialog) { padding: 10px; }
+html.is-phone :is(.gig-picker-dialog, .gig-create-dialog) { max-height: calc(100dvh - 20px); overflow-y: auto; }
+html.is-phone :is(.gig-picker-dialog, .gig-create-dialog) :is(.enrich-head, .gig-picker-facets, .gig-picker-search-row, .enrich-body, .enrich-foot) { padding-inline: 12px; }
+html.is-phone .gig-picker-dialog .gig-picker-body { min-height: 116px; }
+html.is-phone .gig-picker-search-row { display: grid; grid-template-columns: auto 1fr auto; gap: 4px; }
+html.is-phone .gig-picker-filter { min-height: 44px; }
+html.is-phone .gig-picker-search { grid-column: 1 / -1; width: 100%; min-width: 0; font-size: 16px; }
+html.is-phone .gig-picker-fav-toggle { justify-self: start; }
+html.is-phone .gig-picker-row { grid-template-columns: 20px minmax(0, 1fr) auto; gap: 2px 8px; min-height: 48px; }
+html.is-phone .gig-picker-row input { grid-row: 1 / 3; }
+html.is-phone .gig-picker-title { font-size: 15px; grid-column: 2; }
+html.is-phone .gig-picker-artist { grid-column: 2; grid-row: 2; }
+html.is-phone .gig-picker-bpm { grid-column: 3; grid-row: 1; }
+html.is-phone .gig-picker-genre { grid-column: 3; grid-row: 2; max-width: 9ch; }
+html.is-phone .gig-picker-dialog .enrich-foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+html.is-phone .gig-picker-dialog .enrich-foot > div { display: grid; grid-template-columns: 1fr 1fr; }
+html.is-phone :is(.gig-picker-dialog, .gig-create-dialog) .btn, html.is-phone .pl-page .op-actions .lp-action { min-height: 44px; }

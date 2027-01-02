@@ -1,0 +1,62 @@
+/* Symbols in place of words (symbols.js, docs/STYLE.md), on every page, the viewer's too: each keeps
+   its words as its label and its title. A symbol button is a round 28px target unless its card
+   sizes it. */
+
+/* Sites: Bandcamp, Discogs, YouTube, WhoSampled, Wikipedia. */
+.site-links a.site-icon { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: var(--text-dim); text-decoration: none; }
+.site-links a.site-icon:hover, .site-links a.site-icon:focus-visible { background: var(--bg-hover); color: var(--text); }
+.site-links:has(> a.site-icon) { gap: 2px; align-items: center; }
+
+/* Info's line buttons, Focus here, the slot's tabs. */
+.il-btn svg, .info-focus.is-icon svg { display: block; }
+.detail-panel .info .info-focus.is-icon { display: grid; place-items: center; width: 28px; height: 28px; margin: -4px 0 -6px -6px; border-radius: 50%; color: var(--text-dim); }
+.detail-panel .info .info-focus.is-icon:hover, .detail-panel .info .info-focus.is-icon:focus-visible { background: var(--bg-hover); color: var(--text); }
+.rs-tab > button { display: inline-flex; align-items: center; gap: 6px; }
+.rs-tab > button > svg { flex: none; width: 15px; height: 15px; }
+
+/* The gig panel's New gig and Open. */
+.gp-icon { display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--text-dim); cursor: pointer; }
+.gp-icon:hover, .gp-icon:focus-visible { background: var(--bg-hover); color: var(--text); }
+.gp-sub:has(.gp-icon) { display: flex; align-items: center; gap: 2px; }
+.gp-sub .gp-date { margin-left: auto; }
+
+/* Sort (sort-menu.js), one symbol on every list: STYLE.md's 30px icon button, a 44px target on a phone. */
+.sort-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box; min-width: 30px; height: 30px; padding: 0 7px; border: 0; border-radius: 10px; background: none; font: inherit; font-size: 13px; color: var(--text-dim); cursor: pointer; }
+.sort-btn:hover, .sort-btn[aria-expanded="true"] { background: var(--bg-hover); color: var(--text); }
+.sort-btn:focus-visible { outline: 1px solid var(--text-dim); outline-offset: 1px; }
+.sort-btn > svg { display: block; flex: none; }
+.menu-chip-mark { margin-left: auto; padding-left: 12px; color: var(--text-dim); }
+html.is-phone .sort-btn { min-width: 44px; height: 44px; }
+.bar-sort[hidden] { display: none; }
+html.is-phone .sort-btn + .menu-chip-pop { max-height: 62vh; }
+html.is-phone .sort-btn + .menu-chip-pop > .menu-chip-item { min-height: 44px; font-size: 15px; }
+
+/* Show's chip (Discover: its symbol) and Filter's. */
+.show-chip > svg:first-child { display: block; }
+[data-filter-toggle] > svg { display: block; }
+[data-filter-toggle]:has(> svg) { display: inline-flex; align-items: center; gap: 4px; }
+
+/* Discover's chip: the shapes of the kinds on the map. */
+.chip-shapes { display: inline-flex; gap: 4px; }
+.chip-shapes .show-shape { margin: 0; fill: var(--text-dim); opacity: 1; }
+
+/* Discover's sources at the lower left: a source's state is its symbol (dim and struck through when off,
+   breathing while loading, faint when paused, ringed when it failed: a press retries). */
+.atlas-status.is-icons { display: inline-flex; gap: 2px; padding: 2px; border-radius: 999px; }
+.atlas-status.is-icons[hidden] { display: none; }
+.atlas-src { position: relative; display: inline-grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 50%; background: none; padding: 0; color: var(--text-dim); cursor: default; }
+a.atlas-src, button.atlas-src { cursor: pointer; }
+a.atlas-src:hover, button.atlas-src:hover { background: var(--bg-hover); color: var(--text); }
+.atlas-src svg { display: block; }
+.atlas-src.is-off { opacity: 0.55; }
+.atlas-src.is-off::after { content: ''; position: absolute; left: 6px; right: 6px; top: 50%; border-top: 1.5px solid currentColor; transform: rotate(-40deg); }
+.atlas-src.is-paused { opacity: 0.5; }
+.atlas-src.is-loading svg { animation: src-breathe 1.2s ease-in-out infinite; }
+.atlas-src.is-failed { box-shadow: inset 0 0 0 1.5px var(--accent); }
+@keyframes src-breathe { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .atlas-src.is-loading svg { animation: none; } }
+
+/* ⋯ and what it folds on the map's card: Random and Night sky side by side, then (the Mac) zoom. */
+.atlas-fold { display: inline-flex; align-items: center; gap: 2px; }
+.atlas-fold[hidden] { display: none; }
+#atlasMore[aria-expanded="true"] { color: var(--text); background: var(--bg-hover); }

@@ -1,0 +1,373 @@
+/* Discover — redesigned exploration canvas (P2.7).
+   Candy palette lives in main.css :root (--paper, --ink, --sorbet, --lilac,
+   --butter, --pistachio, --blueshine, --entity-*, --state-*). This file
+   adds Discover-only layout on top of those tokens. */
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Shared section-head rhythm. Mirrors .lp-section-head on entity pages so
+   every surface uses the same tiny uppercase title + optional count pill +
+   right-aligned control cluster. Discover calls this .d-section-head.
+   ───────────────────────────────────────────────────────────────────────── */
+.d-section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 10px;
+    flex-wrap: wrap;
+}
+.d-section-head-titles { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.d-section-title {
+    margin: 0;
+    font-size: 0.72rem;
+    font-weight: var(--weight-caps);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--text-dim);
+}
+.d-section-count {
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--text-faint, var(--text-dim));
+    font-variant-numeric: tabular-nums;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--hairline);
+}
+.d-section-subtitle {
+    margin: -2px 0 10px;
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    line-height: 1.45;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Top-of-view chrome
+   ───────────────────────────────────────────────────────────────────────── */
+.discover-subline {
+    margin: 2px 0 14px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+}
+.discover-drill-strip {
+    margin: 4px 0 12px;
+}
+
+.legend-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    align-items: center;
+}
+.lg { display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; }
+.lg-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 1px solid var(--ink);
+    display: inline-block;
+}
+.lg-static { color: var(--muted); }
+
+.lg-toggle {
+    background: transparent;
+    border: 1px solid transparent;
+    padding: 3px 9px;
+    border-radius: 999px;
+    color: var(--ink-soft);
+    font: inherit;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: color 0.12s, border-color 0.12s, background 0.12s, opacity 0.12s;
+}
+.lg-toggle:hover { color: var(--ink); border-color: var(--hairline); }
+.lg-toggle.is-off { opacity: 0.42; color: var(--muted); }
+.lg-toggle.is-off .lg-dot { background: transparent !important; border-style: dashed; }
+
+.legend-threshold {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 0.7rem;
+    gap: 8px;
+}
+.legend-threshold label {
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-caps);
+    font-weight: var(--weight-caps);
+    font-size: 0.65rem;
+    color: var(--text-dim);
+}
+
+/* Slightly softer default backbone edges so the candy colour reads. */
+:root {
+    --graph-edge-color: color-mix(in srgb, var(--ink, #1a1a1a) 78%, var(--blueshine, #6aa9d6) 22%);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Chart cards (Discover strip) — tabbed labels card + genre card
+   ───────────────────────────────────────────────────────────────────────── */
+.chart-card--tabbed { padding-top: 12px; }
+
+/* Consistent body frame across all six tab canvases (horizontal bars for
+   Labels/Artists/Albums/Tags, timeline for Released, vertical bars for Added).
+   Keep the outer padding of .chart-box stable so axis labels don't jump as
+   the user cycles tabs. */
+.chart-card--tabbed .chart-box {
+    padding: 10px 12px 12px;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Drawer — right-side entity detail panel
+   ───────────────────────────────────────────────────────────────────────── */
+
+.sect-label {
+    font-size: 0.68rem;
+    font-weight: var(--weight-caps);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+}
+.sect-label .hint {
+    font-weight: 400;
+    font-size: 0.72rem;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--muted);
+}
+
+.drawer-empty {
+    font-size: 0.78rem;
+    color: var(--muted);
+    padding: 6px 0;
+}
+
+/* Discogs relations section (Discover Phase 1a) */
+.sect-label .drawer-source-meta {
+    font-weight: 400;
+    font-size: 0.7rem;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--muted);
+}
+.sect-label .drawer-source-meta a { color: inherit; }
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Charts strip (2-up grid)
+   ───────────────────────────────────────────────────────────────────────── */
+.discover-charts-strip {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+.discover-charts-top { margin: 2px 0 22px; }
+.discover-charts-bottom { margin: 22px 0 2px; }
+.discover-charts-strip .chart-card { min-width: 0; }
+.discover-charts-strip .chart-title {
+    font-size: 0.72rem;
+    font-weight: var(--weight-caps);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+}
+.discover-charts-strip .chart-title .tiny {
+    font-weight: 400;
+    color: var(--muted);
+    font-size: 0.68rem;
+    text-transform: none;
+    letter-spacing: 0;
+    font-style: italic;
+}
+/* The card is the chart's one frame. */
+.discover-charts-strip .chart-box { height: 260px; position: relative; }
+.discover-charts-strip .chart-box canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+/* Tiny hint token (used in chart titles + a few other inline refs). */
+.tiny {
+    font-size: 0.68rem;
+    color: var(--muted);
+    font-weight: 400;
+    font-style: italic;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Responsive
+   ───────────────────────────────────────────────────────────────────────── */
+@media (max-width: 1100px) {
+
+    .discover-charts-strip { grid-template-columns: 1fr 1fr; }
+    .legend-threshold { margin-left: 0; }
+}
+@media (max-width: 640px) {
+    .discover-charts-strip { grid-template-columns: 1fr; }
+}
+/* Focus trail and controls beneath the relationship canvas. */
+
+.lg-label { text-transform: uppercase; letter-spacing: var(--tracking-caps); font-weight: var(--weight-caps); font-size: 0.65rem; color: var(--text-dim); margin-right: 4px; }
+.lg-pill.is-active { background: var(--state-selected); color: var(--ink); border-color: var(--ink); }
+
+.lg-spinner { display: inline-block; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--hairline); border-top-color: var(--ink); animation: lg-spin 0.8s linear infinite; vertical-align: middle; margin-left: 4px; }
+@keyframes lg-spin { to { transform: rotate(360deg); } }
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Discover › New Releases (discover-new.js) and Shortlist rows.
+   ───────────────────────────────────────────────────────────────────────── */
+.nr-view { display: flex; flex-direction: column; gap: 22px; }
+.nr-status { margin: 0; font-size: 0.82rem; color: var(--text-dim); }
+.nr-status a { color: var(--accent-text, var(--accent)); }
+.nr-view > [data-nr-unlinked]:empty { display: none; }
+.nr-unlinked { margin: 0; font-size: 0.82rem; }
+.nr-unlinked a { color: var(--accent-text, var(--accent)); }
+.nr-empty { margin: 0; color: var(--text-dim); }
+.nr-group-title {
+    margin: 0 0 8px;
+    font-size: 0.72rem;
+    font-weight: var(--weight-caps);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--text-dim);
+}
+.nr-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hairline); }
+.nr-row {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 6.5em 10px 3.2em 128px;
+    align-items: center;
+    gap: 0 12px;
+    padding: 7px 4px;
+    border-bottom: 1px solid var(--hairline);
+    cursor: pointer;
+}
+.nr-row:hover, .nr-row:focus-visible { background: var(--bg-hover); outline: none; }
+.nr-cover { width: 44px; height: 44px; border-radius: var(--radius-sm); object-fit: cover; background: var(--hairline-soft); display: block; }
+.nr-main { display: flex; flex-direction: column; min-width: 0; }
+.nr-title, .nr-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nr-title { color: var(--text); }
+.nr-meta { font-size: 0.8rem; color: var(--text-dim); }
+.nr-row.is-favorite .nr-title::after { content: ' ★'; color: var(--accent); font-size: 0.75em; }
+.nr-date { font-size: 0.8rem; color: var(--text-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nr-owned { display: grid; place-items: center; }
+.nr-srcs { display: inline-flex; gap: 3px; }
+.nr-src {
+    display: inline-grid; place-items: center;
+    width: 15px; height: 15px; border-radius: 3px;
+    font-size: 0.6rem; font-weight: 600; color: var(--on-accent);
+    background: var(--text-faint);
+}
+.nr-src--discogs { background: var(--source-discogs); }
+.nr-src--bandcamp { background: var(--source-bandcamp); }
+.nr-src--spotify { background: var(--source-spotify); }
+.nr-actions { display: inline-flex; gap: 2px; flex-wrap: wrap; justify-content: flex-start; }
+/* Detail on hover: a row's actions show while it is hovered or holds focus (touch keeps them). */
+@media (hover: hover) {
+    .nr-row .nr-actions { opacity: 0; transition: opacity 0.15s; }
+    .nr-row:hover .nr-actions, .nr-row:focus-visible .nr-actions, .nr-row:focus-within .nr-actions { opacity: 1; }
+}
+.nr-act {
+    border: 0; background: none; padding: 3px 7px; border-radius: var(--radius-sm);
+    font: inherit; font-size: 0.78rem; color: var(--text-dim); text-decoration: none; cursor: pointer; white-space: nowrap;
+}
+.nr-act:hover, .nr-act:focus-visible { color: var(--accent-text, var(--accent)); background: var(--accent-soft); outline: none; }
+/* Shortlist as a bookmark (action-icons.js): filled once on the Shortlist. */
+.nr-icon { display: inline-grid; place-items: center; min-width: 28px; }
+.nr-icon svg { width: 16px; height: 16px; }
+.nr-icon.is-on { color: var(--accent-dim); }
+.nr-act:disabled { color: var(--text-faint); background: none; cursor: default; }
+.nr-date { text-align: right; }
+.nr-bandcamp:empty { display: none; }
+/* Tight (a panel open, or a narrow window): actions go under the title. */
+.app-container.has-panel .nr-row { grid-template-columns: 44px minmax(0, 1fr) 6.5em 10px 3.2em; }
+.app-container.has-panel .nr-actions { grid-column: 2 / -1; margin-left: -7px; }
+@media (max-width: 1200px) {
+    .nr-row { grid-template-columns: 44px minmax(0, 1fr) 6.5em 10px 3.2em; }
+    .nr-actions { grid-column: 2 / -1; margin-left: -7px; }
+}
+@media (max-width: 900px) {
+    .nr-row, .app-container.has-panel .nr-row { grid-template-columns: 44px minmax(0, 1fr) auto 10px; }
+    .nr-srcs { display: none; }
+}
+
+/* The release panel (panel-release.js). */
+.rp-cover { display: block; width: 96px; height: 96px; border-radius: var(--radius-sm); object-fit: cover; margin-bottom: 10px; background: var(--hairline-soft); }
+.rp-tracks { list-style: none; margin: 0; padding: 0; }
+.rp-track { display: grid; grid-template-columns: 2.6em minmax(0, 1fr) auto; align-items: center; gap: 6px; padding: 3px 0; border-bottom: 1px solid var(--hairline); font-size: 0.85rem; }
+.rp-pos { color: var(--text-faint); font-variant-numeric: tabular-nums; font-size: 0.78rem; }
+.rp-track-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp-track-artist { color: var(--text-dim); margin-left: 6px; font-size: 0.8rem; }
+.rp-track-artist::before { content: '· '; }
+
+/* Discover › Shortlist rows reuse the New Releases row. */
+.sl-head { display: flex; align-items: center; gap: 12px; }
+.sl-head [data-sl-sort] { margin-right: auto; }
+.shortlist-view .nr-row { grid-template-columns: 44px minmax(0, 1fr) 10em 96px; }
+.sl-progress { font-size: 0.78rem; color: var(--text-faint); white-space: nowrap; }
+.sl-progress.is-partial { color: var(--text-dim); }
+.app-container.has-panel .shortlist-view .nr-row { grid-template-columns: 44px minmax(0, 1fr) 10em; }
+@media (max-width: 1200px) { .shortlist-view .nr-row { grid-template-columns: 44px minmax(0, 1fr) 10em; } }
+
+/* Discover's Table (discover-table.js): Collection's table look, a row a line. */
+.dt { display: flex; flex-direction: column; gap: 10px; }
+.dt-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; font-size: 0.85rem; color: var(--text-dim); }
+.dt-near b { color: var(--text); font-weight: 600; }
+.dt-from { color: var(--text-faint); }
+.dt-kinds { display: inline-flex; flex-wrap: wrap; gap: 2px; }
+.dt-kind { border: 0; background: none; font: inherit; color: var(--text-dim); padding: 4px 8px; border-radius: var(--radius-sm); cursor: pointer; }
+.dt-kind:hover { background: var(--bg-hover); }
+.dt-kind.is-on { color: var(--text); font-weight: 600; background: var(--bg-hover); }
+.dt-kind .n { color: var(--text-faint); font-weight: 400; font-variant-numeric: tabular-nums; }
+.dt-sources { position: relative; margin-left: auto; }
+.dt-sources summary { cursor: pointer; font-variant-numeric: tabular-nums; }
+.dt-sources ul { position: absolute; right: 0; top: calc(100% + 4px); z-index: 5; margin: 0; padding: 8px 12px; list-style: none; white-space: nowrap; background: var(--bg-raised); border: 1px solid var(--border); border-radius: var(--radius-sm); line-height: 1.9; }
+.dt-empty { margin: 24px 0; color: var(--text-dim); }
+.dt-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: var(--density-table-font-size, 0.9rem); }
+.dt-table th { text-align: left; padding: 0; border-bottom: 1px solid var(--border); font-size: 12px; font-weight: var(--weight-caps); color: var(--text-dim); }
+.dt-table th button { border: 0; background: none; font: inherit; color: inherit; padding: 9px 10px; cursor: pointer; width: 100%; text-align: left; }
+.dt-table th button:hover, .dt-table th[aria-sort] { color: var(--text); }
+.dt-h-src { padding: 9px 10px !important; }
+.dt-h-year, .dt-h-releases { width: 6em; }
+.dt-h-src { width: 5.5em; }
+.dt-h-acts { width: 9.5em; }
+.dt-row td { padding: 5px 10px; border-bottom: 1px solid var(--hairline-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dt-row:hover { background: var(--bg-hover); }
+.dt-name { border: 0; background: none; padding: 4px 0; font: inherit; color: var(--text); cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
+.dt-name:hover { text-decoration: underline; text-underline-offset: 3px; }
+.dt-row.is-playing .dt-name { color: var(--accent-text, var(--accent-dim)); }
+.dt-maybe { margin-left: 8px; font-size: 0.8em; color: var(--text-dim); }
+.dt-artist, .dt-why, .dt-year { color: var(--text-dim); }
+.dt-year { font-variant-numeric: tabular-nums; }
+.dt-count { border: 0; background: none; font: inherit; color: var(--accent-text, var(--accent)); padding: 4px 8px 4px 0; cursor: pointer; }
+.dt-count::after { content: '›'; display: inline-block; width: 14px; text-align: center; line-height: 1; transition: transform 0.12s; }
+.dt-count[aria-expanded="true"]::after { transform: rotate(90deg); }
+.dt-none { color: var(--text-faint); }
+.dt-row.is-nested .dt-title { padding-left: 28px; }
+.dt-acts { text-align: right; }
+.dt-video:empty { display: none; }
+.dt-video { white-space: normal; max-width: 420px; }
+.line-note { font-size: 0.8rem; color: var(--text-dim); padding: 0 4px; white-space: nowrap; }
+@media (max-width: 760px) {
+    /* A phone keeps the name, how it connects and Shortlist (or Discover from here); Info has the rest. */
+    .dt-sources { margin-left: 0; }
+    .dt-sources ul { right: auto; left: 0; }
+    .dt-h-artist, .dt-artist, .dt-h-year, .dt-h-src, .dt-src, .is-release .dt-year { display: none; }
+    .dt-h-releases { width: 5.5em; }
+    .dt-h-acts { width: 56px; }
+    .dt-row td { padding: 6px; }
+    .dt-row .dt-why { white-space: normal; }
+    .dt-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; text-align: left; min-height: 44px; align-content: center; }
+    .dt-acts .nr-act:not([data-dt-shortlist]):not([data-dt-seed]) { display: none; }
+    .dt-acts .nr-act { min-width: 44px; min-height: 44px; }
+    .line-note { white-space: normal; }
+}

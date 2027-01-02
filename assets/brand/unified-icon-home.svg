@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Unified's icon: six things, each against each, as a matrix of dots on a ruled wash. A dot is
+       largest and strongest where a thing meets itself, down the diagonal, and shrinks and pales the
+       less alike the two are; its colour lies between its row's and its column's. This is the cut for
+       home screens. scripts/make-icons.mjs renders the home-screen PNGs in this folder from it: the
+       tile (id="tile") square to the edges, the rest (id="drawing") at each icon's scale. -->
+  <defs>
+    <linearGradient id="wash" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dcd6"/><stop offset=".5" stop-color="#e7d3e0"/><stop offset="1" stop-color="#f2e0c5"/></linearGradient>
+    <clipPath id="round"><rect width="100" height="100" rx="18"/></clipPath>
+  </defs>
+  <g id="corners" clip-path="url(#round)">
+    <rect id="tile" width="100" height="100" fill="url(#wash)"/>
+    <g id="drawing">
+      <path id="grid" d="M-36 -40V140M-40 -36H140M-21.67 -40V140M-40 -21.67H140M-7.33 -40V140M-40 -7.33H140M7 -40V140M-40 7H140M21.33 -40V140M-40 21.33H140M35.67 -40V140M-40 35.67H140M50 -40V140M-40 50H140M64.33 -40V140M-40 64.33H140M78.67 -40V140M-40 78.67H140M93 -40V140M-40 93H140M107.33 -40V140M-40 107.33H140M121.67 -40V140M-40 121.67H140M136 -40V140M-40 136H140" fill="none" stroke="#6e466e" stroke-opacity=".17" stroke-width=".4"/>
+      <g id="marks">
+      <circle cx="14.17" cy="14.17" r="6.31" fill="#cc6f9d"/> <circle cx="28.5" cy="14.17" r="5.02" fill="#bb83cb"/> <circle cx="42.83" cy="14.17" r="4.15" fill="#a09ae6"/> <circle cx="57.17" cy="14.17" r="3.38" fill="#88b1e7"/> <circle cx="71.5" cy="14.17" r="2.68" fill="#7dc3dd"/> <circle cx="85.83" cy="14.17" r="2.02" fill="#8ad0cd"/>
+      <circle cx="14.17" cy="28.5" r="5.02" fill="#bb83cb"/> <circle cx="28.5" cy="28.5" r="6.31" fill="#8d84dd"/> <circle cx="42.83" cy="28.5" r="5.02" fill="#679ee4"/> <circle cx="57.17" cy="28.5" r="4.15" fill="#48b3d7"/> <circle cx="71.5" cy="28.5" r="3.38" fill="#62c0bd"/> <circle cx="85.83" cy="28.5" r="2.68" fill="#89c8a7"/>
+      <circle cx="14.17" cy="42.83" r="4.15" fill="#a09ae6"/> <circle cx="28.5" cy="42.83" r="5.02" fill="#679ee4"/> <circle cx="42.83" cy="42.83" r="6.31" fill="#00a2cd"/> <circle cx="57.17" cy="42.83" r="5.02" fill="#00b2af"/> <circle cx="71.5" cy="42.83" r="4.15" fill="#5eba8e"/> <circle cx="85.83" cy="42.83" r="3.38" fill="#9cba7c"/>
+      <circle cx="14.17" cy="57.17" r="3.38" fill="#88b1e7"/> <circle cx="28.5" cy="57.17" r="4.15" fill="#48b3d7"/> <circle cx="42.83" cy="57.17" r="5.02" fill="#00b2af"/> <circle cx="57.17" cy="57.17" r="6.31" fill="#32aa78"/> <circle cx="71.5" cy="57.17" r="5.02" fill="#83aa56"/> <circle cx="85.83" cy="57.17" r="4.15" fill="#b7a54e"/>
+      <circle cx="14.17" cy="71.5" r="2.68" fill="#7dc3dd"/> <circle cx="28.5" cy="71.5" r="3.38" fill="#62c0bd"/> <circle cx="42.83" cy="71.5" r="4.15" fill="#5eba8e"/> <circle cx="57.17" cy="71.5" r="5.02" fill="#83aa56"/> <circle cx="71.5" cy="71.5" r="6.31" fill="#a89219"/> <circle cx="85.83" cy="71.5" r="5.02" fill="#cd8b41"/>
+      <circle cx="14.17" cy="85.83" r="2.02" fill="#8ad0cd"/> <circle cx="28.5" cy="85.83" r="2.68" fill="#89c8a7"/> <circle cx="42.83" cy="85.83" r="3.38" fill="#9cba7c"/> <circle cx="57.17" cy="85.83" r="4.15" fill="#b7a54e"/> <circle cx="71.5" cy="85.83" r="5.02" fill="#cd8b41"/> <circle cx="85.83" cy="85.83" r="6.31" fill="#d5725a"/>
+      </g>
+    </g>
+  </g>
+</svg>

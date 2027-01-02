@@ -1,0 +1,141 @@
+/* Info at rest and on hover: an item's form says what it is; its own map colour draws a fine line under it.
+   --c is the item's colour; neutral items fall back to --text-dim. No grey hover box. The name item
+   (.kg, .ik-name) is the same everywhere (Info, the player's Tags, Tools); the rest is Info's. */
+
+.kg { width: 12px; height: 12px; flex: none; transition: transform 150ms; }
+
+/* Name */
+.ik-name { position: relative; display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; padding: 0; font: inherit; color: var(--text); cursor: pointer; }
+.ik-name.is-out { color: var(--text-dim); }
+.ik-name .tx { text-decoration: underline 1.5px transparent; text-underline-offset: 3px; transition: text-decoration-color 150ms; }
+.ik-name:hover .tx, .ik-name:focus-visible .tx, .ik-name:active .tx, .ik-name.hot .tx { text-decoration-color: var(--c, var(--text-dim)); }
+.ik-name:hover .kg, .ik-name:focus-visible .kg, .ik-name:active .kg, .ik-name.hot .kg { transform: scale(1.2); }
+
+/* The Tags control: a track's tags as names, suggestions as dashed rings with a dim word, then Add tag…;
+   × on hover and focus. Proposed: the shape's outline dashed in the item's colour. */
+.tags-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-width: 0; font-size: 12.5px; }
+.tags-ctl .tg { display: inline-flex; align-items: center; gap: 1px; min-width: 0; }
+.tags-ctl .tg.is-proposed .tx { color: var(--text-dim); }
+.tags-ctl .tg-x { border: 0; background: none; padding: 0 2px; font: inherit; font-size: 11.5px; line-height: 1; color: var(--text-faint); cursor: pointer; opacity: 0; transition: opacity 150ms, color 150ms; }
+.tags-ctl .tg:hover .tg-x, .tags-ctl .tg:focus-within .tg-x { opacity: 1; }
+.tags-ctl .tg-x:hover, .tags-ctl .tg-x:focus-visible { color: var(--text); }
+.tags-ctl .tg-add { flex: 1 1 6em; min-width: 6em; border: 0; border-bottom: 1px solid transparent; background: none; padding: 1px 0; font: inherit; color: var(--text); transition: border-color 150ms; }
+.tags-ctl .tg-add::placeholder { color: var(--text-faint); }
+.tags-ctl .tg-add:focus { outline: none; border-bottom-color: var(--hairline-soft); }
+.tags-ctl .tg-x:focus-visible { outline: 1px solid var(--text-dim); outline-offset: 1px; border-radius: 2px; opacity: 1; }
+
+/* Info's Save line: Save N changes and Revert, pinned to the foot while the draft differs */
+.detail-panel .info-save { position: sticky; bottom: 0; z-index: 2; display: flex; gap: 10px; margin-top: auto; padding: 8px 12px; background: var(--bg-raised); box-shadow: 0 -8px 16px -12px var(--overlay-soft); font-size: 12.5px; font-weight: 600; }
+.detail-panel .info-save[hidden] { display: none; }
+.detail-panel .info-save button, .tags-panel .tags-save button { border: 0; font: inherit; cursor: pointer; }
+.detail-panel .info-save .save, .tags-panel .tags-save .save { background: var(--accent-soft); color: var(--accent-text, var(--accent-dim)); border-radius: var(--radius-sm); padding: 4px 10px; }
+.detail-panel .info-save .save:disabled, .tags-panel .tags-save .save:disabled { opacity: 0.6; cursor: default; }
+.detail-panel .info-save .rev, .tags-panel .tags-save .rev { background: none; color: var(--text-dim); padding: 4px 0; }
+
+/* Rows: no rule at rest; the item's colour draws its line on hover, focus and while it plays */
+.detail-panel .ik-rows { margin-top: 2px; }
+.detail-panel .ik-row { position: relative; display: flex; align-items: center; gap: 8px; padding: 5px 0; font-size: 12.5px; border-bottom: 1px solid transparent; cursor: pointer; list-style: none; }
+.detail-panel .ik-row::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--c, var(--text-dim)); transform: scaleX(0); transform-origin: left; transition: transform 200ms ease-out; pointer-events: none; }
+.detail-panel .ik-row:hover::after, .detail-panel .ik-row.hot::after, .detail-panel .ik-row:focus-visible::after, .detail-panel .ik-row:active::after, .detail-panel .ik-row.is-playing::after { transform: scaleX(1); }
+.detail-panel .ik-row .ti { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.detail-panel .ik-row[aria-current="true"] .ti { font-weight: 500; }
+.detail-panel .ik-row .by { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-faint); }
+.detail-panel .ik-row .bpm { margin-left: auto; color: var(--text-faint); font-size: 11.5px; font-variant-numeric: tabular-nums; } /* a release row's year */
+.detail-panel .ik-play { position: relative; flex: none; width: 14px; height: 14px; border: 0; border-radius: 50%; background: none; padding: 0; font-size: 7px; line-height: 14px; text-align: center; color: var(--text-faint); box-shadow: inset 0 0 0 1px var(--hairline-soft); cursor: pointer; transition: color 150ms, box-shadow 150ms; }
+.detail-panel .ik-row:hover .ik-play:not(:disabled), .detail-panel .ik-row:focus-visible .ik-play:not(:disabled), .detail-panel .ik-row:active .ik-play:not(:disabled), .detail-panel .ik-row.is-playing .ik-play { color: var(--c, var(--text-dim)); box-shadow: inset 0 0 0 1px var(--c, var(--text-dim)); }
+.detail-panel .ik-play:disabled { opacity: 0.3; cursor: default; }
+
+/* Cover */
+.detail-panel .ik-cover { position: relative; display: inline-flex; flex-direction: column; gap: 4px; width: 50px; border: 0; background: none; padding: 0; font: inherit; cursor: pointer; }
+.detail-panel .ik-cover .sq { position: relative; display: block; width: 50px; height: 50px; border-radius: 4px; overflow: hidden; background: var(--bg); }
+.detail-panel .ik-cover .sq img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.detail-panel .ik-cover .sq::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--hairline-soft); transition: box-shadow 150ms; pointer-events: none; }
+.detail-panel .ik-cover.is-out .sq img { opacity: 0.45; filter: saturate(0.4); }
+.detail-panel .ik-cover.is-out .sq::after { box-shadow: inset 0 0 0 1.5px var(--c, var(--text-dim)); }
+.detail-panel .ik-cover:hover .sq::after, .detail-panel .ik-cover.hot .sq::after, .detail-panel .ik-cover:focus-visible .sq::after, .detail-panel .ik-cover:active .sq::after { box-shadow: inset 0 0 0 1.5px var(--c, var(--text-dim)); }
+.detail-panel .ik-cover .t { max-width: 50px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; color: var(--text-dim); text-decoration: underline 1px transparent; text-underline-offset: 3px; transition: color 150ms, text-decoration-color 150ms; }
+.detail-panel .ik-cover:hover .t, .detail-panel .ik-cover.hot .t, .detail-panel .ik-cover:focus-visible .t, .detail-panel .ik-cover:active .t { color: var(--text); text-decoration-color: var(--c, var(--text-dim)); }
+
+/* An artist's albums (artist-albums.js): the cover, the title over its year and count, and a fold for its tracks, in line with the title */
+.detail-panel .ia-list { list-style: none; margin: 0; padding: 0; }
+.detail-panel .ia-head { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: none; padding: 4px 0; font: inherit; text-align: left; color: var(--text-faint); cursor: pointer; }
+.detail-panel .ia-sq { position: relative; flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 4px; overflow: hidden; background: var(--bg); }
+.detail-panel .ia-sq img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.detail-panel .ia-sq::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--hairline-soft); transition: box-shadow 150ms; }
+.detail-panel .ia-head:hover .ia-sq::after, .detail-panel .ia-head:focus-visible .ia-sq::after, .detail-panel .ia-head:active .ia-sq::after { box-shadow: inset 0 0 0 1.5px var(--c, var(--text-dim)); }
+.detail-panel .ia-tx { flex: 1 1 0; min-width: 0; display: grid; line-height: 1.35; }
+.detail-panel .ia-t, .detail-panel .ia-f { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.detail-panel .ia-t { font-size: 12.5px; color: var(--text); text-decoration: underline 1.5px transparent; text-underline-offset: 3px; transition: text-decoration-color 150ms; }
+.detail-panel .ia-head:hover .ia-t, .detail-panel .ia-head:focus-visible .ia-t, .detail-panel .ia-head:active .ia-t { text-decoration-color: var(--c, var(--text-dim)); }
+.detail-panel .ia-f { font-size: 11.5px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.detail-panel .ia-head > svg { flex: none; transition: transform 150ms; }
+.detail-panel .ia-head:hover > svg { color: var(--text); }
+.detail-panel .ia-head[aria-expanded="true"] > svg { transform: rotate(90deg); }
+.detail-panel .ia-body { padding: 0 0 8px 46px; }
+.detail-panel .ia-loose { margin-top: 10px; }
+.detail-panel .ia-loose h5 { margin: 0; font-size: 11.5px; font-weight: 400; color: var(--text-dim); }
+@media (prefers-reduced-motion: reduce) { .detail-panel .ia-head > svg { transition: none; } }
+
+/* Keyboard focus is never colour alone */
+.detail-panel .ia-head:focus-visible, .ik-name:focus-visible, .detail-panel .ik-row:focus-visible, .detail-panel .ik-play:focus-visible, .detail-panel .ik-cover:focus-visible { outline: 1px solid var(--text-dim); outline-offset: 2px; border-radius: 3px; }
+
+/* Related in Info: chips are plain words with the name's hover line, neutral (entity pages keep their chips) */
+.detail-panel .simcard.conn .chip { border: 0; background: none; padding: 0; border-radius: 0; color: var(--text); text-decoration: underline 1.5px transparent; text-underline-offset: 3px; transition: text-decoration-color 150ms; }
+.detail-panel .simcard.conn .chip:hover:not(.chip-plain), .detail-panel .simcard.conn .chip:focus-visible:not(.chip-plain), .detail-panel .simcard.conn .chip:active:not(.chip-plain) { color: var(--text); background: none; text-decoration-color: var(--text-dim); }
+.detail-panel .simcard.conn .chip-plain { color: var(--text-dim); }
+
+/* Connections: a row of the kinds' lines, each its switch (off is faint), with the list's count at its end; then the
+   names, a short reason beside each: a press on it gives them all (panel-info.js shortConnections) */
+.detail-panel .cn ul { list-style: none; margin: 0; padding: 0; }
+.detail-panel .cn-with { margin-bottom: 14px; }
+.detail-panel .cn-with li { display: flex; align-items: center; gap: 8px; padding: 2px 0; font-size: 12.5px; color: var(--text-dim); }
+.detail-panel .cn .line-sample { flex: none; color: var(--text-dim); }
+.detail-panel .cn-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.detail-panel .cn-title.is-preview { position: sticky; top: 0; z-index: 1; background: var(--bg-raised); color: var(--text); text-transform: none; letter-spacing: 0; }
+.detail-panel .cn-group { padding: 6px 0; }
+.detail-panel .cn-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.detail-panel .cn-kinds { display: flex; align-items: center; gap: 16px; padding: 2px 0 6px; }
+.detail-panel .cn-kinds .cn-n { margin-left: auto; }
+.detail-panel .cn-kind { position: relative; display: inline-flex; border: 0; background: none; padding: 6px 0; }
+.detail-panel button.cn-kind { cursor: pointer; }
+.detail-panel .cn-kind .line-sample { color: var(--text); }
+.detail-panel .cn-kind:is(.is-off, [aria-pressed="false"]) .line-sample { color: var(--text-faint); opacity: 0.55; }
+.detail-panel button.cn-kind[aria-pressed="false"]:hover .line-sample { color: var(--text-dim); opacity: 1; }
+.detail-panel .cn-kind[aria-busy] .line-sample { animation: cn-reading 1.1s ease-in-out infinite alternate; }
+@keyframes cn-reading { to { opacity: 0.2; } }
+.detail-panel .cn-label { font-size: 12px; font-weight: 600; color: var(--text); }
+.detail-panel .cn-n { font-size: 11.5px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.detail-panel .cn-row { display: flex; align-items: baseline; gap: 8px; padding: 3px 0; font-size: 12.5px; min-width: 0; }
+.detail-panel .cn-row .ik-name { flex: 0 1 auto; min-width: 0; max-width: 62%; text-align: left; }
+.detail-panel .cn-row .ik-name .tx { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.detail-panel .cn-why { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; font-size: 11.5px; color: var(--text-dim); }
+.detail-panel .cn-fold { position: relative; display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 2px 0; font-family: inherit; cursor: pointer; }
+.detail-panel .cn-fold svg { transition: transform 150ms; }
+.detail-panel .cn-fold[aria-expanded="true"] svg { transform: rotate(90deg); }
+.detail-panel .cn-fold:hover, .detail-panel button.cn-why:hover { color: var(--text); }
+/* A reason is never cut off: it is short, and what doesn't fit goes to a second line. */
+.detail-panel .cn-row:has(> .cn-all) { flex-wrap: wrap; }
+.detail-panel button.cn-why { position: relative; border: 0; background: none; padding: 0; font-family: inherit; line-height: 1.3; white-space: normal; overflow: visible; overflow-wrap: anywhere; cursor: pointer; }
+.detail-panel .cn-all { flex: 1 0 100%; padding: 0 0 6px 16px; font-size: 11.5px; line-height: 1.45; color: var(--text-dim); white-space: pre-line; overflow-wrap: anywhere; }
+.detail-panel .cn-act { position: relative; border: 0; background: none; padding: 4px 0; font: inherit; font-size: 11.5px; color: var(--text-dim); cursor: pointer; text-decoration: underline 1px var(--hairline-soft); text-underline-offset: 3px; }
+.detail-panel .cn-act:hover { color: var(--text); }
+.detail-panel .cn-state { margin: 0; font-size: 11.5px; color: var(--text-dim); }
+.detail-panel .cn-kind:focus-visible, .detail-panel .cn-act:focus-visible, .detail-panel .cn-fold:focus-visible, .detail-panel button.cn-why:focus-visible { outline: 1px solid var(--text-dim); outline-offset: 2px; border-radius: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .detail-panel .cn-fold svg { transition: none; }
+    .detail-panel .cn-kind[aria-busy] .line-sample { animation: none; opacity: 0.4; }
+}
+
+/* Phone: a hit area of at least 44px, without changing the look */
+@media (max-width: 768px), (max-height: 500px) and (pointer: coarse) {
+    .tags-ctl .tg-x { position: relative; opacity: 1; }
+    .detail-panel .ik-play::before, .detail-panel .ik-name::before, .detail-panel .ik-cover::before, .tags-ctl .ik-name::before, .tags-ctl .tg-x::before { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
+    .detail-panel .ik-row, .detail-panel .ia-head { min-height: 44px; }
+    .detail-panel .ia .dp-more, .detail-panel [data-more-albums], .detail-panel [data-more-loose] { min-height: 44px; padding: 0; }
+    .detail-panel .cn-row { min-height: 44px; align-items: center; }
+    .detail-panel .cn-group { padding: 0; }
+    .detail-panel .cn-head { min-height: 44px; }
+    .detail-panel .cn-kinds { min-height: 44px; gap: 20px; padding: 0; }
+    .detail-panel button.cn-kind::before, .detail-panel .cn-act::before, .detail-panel .cn-fold::before, .detail-panel button.cn-why::before { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: 44px; transform: translate(-50%, -50%); }
+}

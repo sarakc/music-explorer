@@ -1,0 +1,351 @@
+/* The Mac's two bars and the line between them (place-card.js, player.js; html.has-place-card, never a phone).
+   At the top: the section button, Back and the places by name at the left, Search in the middle over Play, and at the right
+   what is staged, Map | Table, then ⓘ. At the foot the player, in the same three columns. Over a
+   map both let it show through a little. The line under the top bar is about what is listed: the kind or the place's
+   name, Filter, the count, what narrows it, then the map's own tools, Random and Night sky at its end; over a map it
+   floats. What is seen starts 24px from the left edge. Info is a drawer at the right between the bars. */
+html.has-place-card { --bar-h: 48px; --line-h: 40px; --foot-h: 52px; --mid-w: 440px; --bar-dim: color-mix(in srgb, var(--text) 85%, transparent); }
+html.has-place-card .main-header { position: relative; z-index: 30; display: block; padding: 0; background: none; border-bottom: 0; }
+html.has-place-card .main-header:has(.place-card.is-open) { z-index: 100; }
+/* Search and Play share the window's middle: the outer columns are equal whatever they hold. */
+html.has-place-card .top-bar, html.has-place-card .local-player {
+    display: grid; grid-template-columns: minmax(0, 1fr) var(--mid-w) minmax(0, 1fr); align-items: center; gap: 16px; padding: 0 16px; margin: 0; box-sizing: border-box;
+}
+.place-card { position: relative; min-width: 0; }
+/* The bars' ground is drawn behind their content: a filter on the bar itself would hold the drawer and Filter's panel in it. */
+.place-card::before, html.has-place-card .local-player-host::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: color-mix(in srgb, var(--bg-raised) 90%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.place-card::before { border-bottom: 1px solid var(--hairline-soft); }
+html.has-place-card .local-player-host::before { border-top: 1px solid var(--hairline-soft); }
+@media (prefers-reduced-transparency: reduce) { .place-card::before, html.has-place-card .local-player-host::before { background: var(--bg-raised); } }
+
+/* Search gives way to the five names first, keeping the window's centre while it can. */
+html.has-place-card .top-bar { position: static; height: var(--bar-h); grid-template-columns: minmax(0, 1fr) clamp(160px, 100vw - 1116px, 440px) minmax(0, 1fr); }
+.place-left, .place-right { display: flex; align-items: center; min-width: 0; }
+.place-left { gap: 4px; margin-left: 2px; }
+.place-left > * { flex: none; }
+.place-right { justify-content: flex-end; gap: 8px; }
+/* The room of Map | Table | Charts is kept where a page has fewer, so Search stays put and Map and Table keep their spots. */
+.place-switch { min-width: 124px; }
+/* Back, always there, and Forward, whose room is kept so the names never move. */
+.place-left > .nav-forward { width: 22px; margin-left: -4px; }
+.place-left > .nav-forward[hidden] { display: grid; visibility: hidden; }
+/* The places, the current one underlined on the bar's edge. */
+.place-nav { display: flex; align-items: stretch; height: var(--bar-h); }
+.place-nav a { position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 0 10px; font-size: 14.5px; color: var(--text-dim); text-decoration: none; white-space: nowrap; }
+.place-nav a:hover { color: var(--text); }
+/* Each keeps the width it has in bold, so the others stay put when it is the current one. */
+.place-nav a::before { content: attr(data-name); height: 0; overflow: hidden; visibility: hidden; font-weight: 600; }
+.place-nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; border-radius: 10px; }
+.place-nav a[aria-current] { color: var(--text); font-weight: 600; }
+.place-nav a[aria-current]::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--accent); }
+.no-discover .place-nav :is([data-place="discover"], [data-place="new"]) { display: none; }
+/* Random and Night sky: their room is kept wherever there is a map or its table, so nothing moves as the map arrives. */
+.place-pair { display: none; min-width: 70px; }
+/* Playlists has no line: the first frame knows it from the address (index.html), before the bar has its section. */
+html.opens-gigs .place-bar:not([data-section]) .place-line { display: none; }
+.place-bar:not([data-mode=""]) .place-pair { display: flex; justify-content: flex-end; }
+
+/* The line. */
+/* What wraps goes below: the first row, tools included, stays on the line's one centre. */
+.place-line { position: relative; display: flex; align-items: flex-start; gap: 4px; box-sizing: border-box; min-height: var(--line-h); padding: calc((var(--line-h) - 30px) / 2) 16px 0 14px; }
+.place-line > * { flex: none; }
+.place-tools { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+html.has-place-card .place-line > .view-subtitle { margin: 0; padding: 0 8px; font-size: 13px; line-height: 30px; color: var(--text-dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.place-line > .view-subtitle:empty, .place-bar:has(.line-count) .view-subtitle { display: none; }
+html.has-place-card .place-line > .filter-line-host { flex: 1 1 0; min-width: 0; margin: 0; padding: 0; }
+html.has-place-card .place-line > .filter-line-host:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 30px; }
+.place-line .trail { margin-top: 0; }
+/* Playlists has its own headings: no line. */
+.place-bar[data-section="gigs"] .place-line { display: none; }
+.place-name > .app-mark { display: block; width: 22px; height: 22px; }
+html.has-place-card .place-menu > .app-mark { display: block; position: absolute; top: 16px; left: 24px; width: 28px; height: 28px; }
+/* The view's title: screen readers only. */
+html.has-place-card .top-bar > div:has(> .view-title) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html.has-place-card .top-bar > .search-container { order: 0; width: 100%; min-width: 0; max-width: none; margin: 0; }
+html.has-place-card .top-bar .search-input { width: 100%; min-width: 0; }
+html.has-place-card .top-bar > .top-bar-controls { display: none; }
+.place-line > #sectionTabs { display: flex; align-items: center; gap: 2px; border: 0; padding: 0; margin: 0; }
+.place-line > #sectionTabs[hidden], .place-line #sectionTabs:not(:has(.sub-tabs, .ctl, button)) { display: none; }
+.place-context { min-width: 0; line-height: 30px; padding: 0 10px; font-size: 14px; font-weight: 600; color: var(--text); max-width: 40ch; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The place is said once: not where the kind chip names it. */
+.place-line:has(.view-kind:not([hidden])) .place-context,
+.place-context:empty { display: none; }
+/* Around <name> and In view lead the line under the card (STYLE.md, Controls): each the item's shape in its
+   colour, its words, then ×. */
+.place-token { display: inline-flex; align-items: center; height: 26px; border-radius: 9px; background: var(--bg); min-width: 0; }
+.place-token > button { border: 0; background: none; font: inherit; font-size: 13px; color: var(--text-dim); height: 100%; cursor: pointer; border-radius: 9px; }
+.place-token-name { display: inline-flex; align-items: center; gap: 6px; padding: 0 2px 0 9px; min-width: 0; max-width: 240px; }
+.place-token-name .kg { flex: none; width: 12px; height: 12px; }
+.place-token-words { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.place-token-words b { font-weight: 500; color: var(--text); }
+.place-token-x { padding: 0 9px 0 6px; font-size: 14px; }
+.place-token > button:hover, .place-token > button:focus-visible { color: var(--text); }
+.place-token > button:focus-visible { outline: 1px solid var(--text-dim); outline-offset: -1px; }
+/* What is staged, first at the right: it waits there in every section. */
+.place-write {
+    display: inline-flex; align-items: center; height: 30px; padding: 0 10px; border: 0; border-radius: 10px; background: none;
+    font: inherit; font-size: 13px; font-weight: 600; color: var(--accent-text, var(--accent)); white-space: nowrap; cursor: pointer; font-variant-numeric: tabular-nums;
+}
+.place-write svg { width: 16px; height: 16px; margin-right: 5px; }
+.place-write:hover, .place-write:focus-visible { background: var(--bg-hover); outline: none; }
+.place-write[hidden] { display: none; }
+html.has-place-card .search-input { height: 30px; min-height: 0; border: 0; background: var(--bg); border-radius: 10px; font-size: 13px; padding-left: 32px; }
+html.has-place-card .search-container::before { left: 11px; width: 13px; height: 13px; }
+html.has-place-card .search-input:focus { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent); }
+
+.place-name {
+    display: inline-grid; place-items: center; width: 30px; height: 30px; border: 0; background: none; padding: 0; border-radius: 10px;
+    color: var(--text); cursor: pointer;
+}
+.place-name:hover, .place-name:focus-visible, .place-name[aria-expanded="true"] { background: var(--bg-hover); outline: none; }
+/* The card's flat buttons: ☆, Filter, ⋯, the view switch and the map's Show. */
+.place-controls { display: flex; align-items: center; gap: 2px; }
+.place-controls:empty { display: none; }
+.place-controls .ctl {
+    border: 0; background: none; color: var(--text-dim); font: inherit; font-size: 13px; font-weight: 400; height: 30px; padding: 0 10px;
+    border-radius: 10px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+}
+.place-controls .ctl:hover { color: var(--text); background: var(--bg-hover); }
+.place-controls .ctl.on { color: var(--accent-text, var(--accent-dim)); background: var(--accent-soft); }
+.place-controls .ctl .n { font-size: 11px; background: var(--bg); border-radius: 999px; padding: 0 6px; }
+
+/* The view's tab strip on the line: its links are the drawer's; the view's controls stay. */
+.place-line #sectionTabs .section-tabs { display: contents; }
+.place-line #sectionTabs .section-tab { display: none; }
+.place-line #sectionTabs .tab-controls { display: contents; }
+.place-switch .view-switch { display: flex; width: max-content; margin: 0; border: 0; background: var(--bg); border-radius: 11px; padding: 2px; gap: 0; }
+.place-switch .view-switch button { display: inline-grid; place-items: center; height: 26px; width: 40px; padding: 0; border-radius: 9px; color: var(--text-dim); }
+.place-switch .view-switch button.is-active { background: var(--bg-raised); color: var(--text); box-shadow: 0 1px 3px var(--overlay-soft); }
+.place-line #sectionTabs .tab-controls > :not(.view-switch) { order: 2; }
+.place-line #sectionTabs .tab-controls .ctl {
+    border: 0; background: none; color: var(--text-dim); font: inherit; font-size: 13px; height: 30px; padding: 0 10px;
+    border-radius: 10px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+}
+.place-line #sectionTabs .tab-controls .ctl:hover { color: var(--text); background: var(--bg-hover); }
+/* The kind chip: "Artists ▾". */
+:is(.view-kind, .view-pages)[hidden] { display: none; }
+:is(.view-kind, .view-pages) .show-chip { border: 0; background: none; height: 30px; padding: 0 8px 0 10px; border-radius: 10px; font: inherit; font-size: 13px; font-weight: 600; line-height: 1; color: var(--text); display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+:is(.view-kind, .view-pages) .show-chip:hover, :is(.view-kind, .view-pages) .show-chip[aria-expanded="true"] { background: var(--bg-hover); }
+:is(.view-kind, .view-pages) .show-chip:not(.kind-chip) { font-weight: 400; color: var(--text-dim); }
+:is(.view-kind, .view-pages) .atlas-pop { left: 0; right: auto; top: calc(100% + 12px); }
+/* Settings' pages: the last word of the place's name, at its size. */
+.place-context:has(+ .view-pages:not([hidden])) { padding-right: 0; }
+.view-pages .show-chip { padding-left: 5px; font-size: 14px; }
+.place-line #sectionTabs .section-tab-apply { order: 5; }
+/* A Tools tab's switch between its views (Fields · Formatting · Discogs), drawn as the Table | Map one. */
+.place-line #sectionTabs .sub-tabs { order: 1; margin: 0; background: var(--bg); border-radius: 11px; padding: 2px; }
+.place-line #sectionTabs .sub-tab { height: 26px; display: inline-flex; align-items: center; border-radius: 9px; }
+.place-line #sectionTabs .sub-tab.is-active { background: var(--bg-raised); box-shadow: 0 1px 3px var(--overlay-soft); }
+
+/* The map's own controls (map-strip.js), always open. */
+.view-map { position: relative; display: flex; }
+.view-map:empty { display: none; }
+.view-map[hidden] { display: none; }
+.view-map .atlas-strip, #viewPair, .view-table { display: flex; align-items: center; gap: 2px; }
+.view-map .atlas-chip {
+    border: 0; background: none; height: 30px; min-width: 34px; padding: 0 8px; border-radius: 10px; display: inline-grid; place-items: center; color: var(--text-dim);
+}
+.view-map .atlas-chip:hover, .view-map .atlas-chip:focus-visible, .view-map .atlas-chip[aria-expanded="true"] { background: var(--bg-hover); color: var(--text); }
+.view-map .atlas-chip:disabled { opacity: .4; background: none; }
+
+/* The drawer: one column of sections. */
+.place-menu {
+    position: fixed; top: 0; bottom: 0; left: 0; z-index: 300; display: flex; flex-direction: column; gap: 2px;
+    width: 240px; max-width: 100vw; box-sizing: border-box; overflow: auto; margin: 0; padding: 64px 14px 16px;
+    border-right: 1px solid var(--hairline-soft); background: var(--bg-raised); box-shadow: 4px 0 28px var(--overlay-soft);
+    animation: place-drawer-in .2s ease;
+}
+@keyframes place-drawer-in { from { transform: translateX(-100%); } }
+@media (prefers-reduced-motion: reduce) { .place-menu { animation: none; } }
+.place-menu[hidden] { display: none; }
+.place-item {
+    position: relative; display: flex; flex: none; align-items: center; gap: 9px; min-height: 36px; border: 0; background: none; text-align: left; cursor: pointer;
+    padding: 4px 10px; border-radius: 10px; font: inherit; font-size: 13px; color: var(--text);
+}
+.place-item:hover, .place-item:focus-visible { background: var(--bg-hover); outline: none; }
+.place-item.is-on { font-weight: 600; }
+.place-item svg { flex: none; width: 18px; height: 18px; color: var(--text-dim); }
+.place-item.is-on svg { color: var(--accent); }
+/* A view of the current section that the page has no control for. */
+.place-sub { min-height: 28px; padding-left: 37px; color: var(--text-dim); }
+.place-sub:hover, .place-sub:focus-visible, .place-sub.is-on { color: var(--text); }
+.place-dot { position: absolute; left: 16px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--accent); }
+
+/* Over a map the header floats on it: only its cards take the pointer. */
+html.has-place-card .main-content { position: relative; }
+html.has-place-card .main-content:has(> .atlas-host.is-atlas:not([hidden])):not(.is-tune-page) > .main-header {
+    position: absolute; top: 0; left: 0; right: 0; pointer-events: none;
+}
+html.has-place-card .main-content:has(> .atlas-host.is-atlas:not([hidden])):not(.is-tune-page) .place-line { pointer-events: none; }
+html.has-place-card .main-content:has(> .atlas-host.is-atlas:not([hidden])):not(.is-tune-page) > .main-header :is(.place-card, .filter-band-host, .place-line > *) { pointer-events: auto; }
+/* The map fades out under the line, as on a phone. */
+html.has-place-card body:not(.atlas-full) .main-content:has(> .atlas-host.is-atlas:not([hidden])):not(.is-tune-page) .place-line { background: linear-gradient(var(--bg) 72%, transparent); }
+/* What stands on the line over a map has a ground of its own, so a name under it stays out of the way. */
+html.has-place-card .main-content:has(> .atlas-host.is-atlas:not([hidden])):not(.is-tune-page) .place-line > :not(.filter-line-host, .place-context, [hidden]) { border-radius: 10px; background: color-mix(in srgb, var(--bg) 72%, transparent); }
+html.has-place-card .main-content:has(> .atlas-host.is-atlas:not([hidden])):not(.is-tune-page) .place-line .filter-line-host > * { width: max-content; max-width: 100%; box-sizing: border-box; padding: 2px; border-radius: 12px; background: var(--bg-raised); box-shadow: 0 2px 10px color-mix(in srgb, var(--overlay-soft) 45%, transparent); }
+html.has-place-card .main-content.is-tune-page :is(#viewMap, .place-pair, #viewEnd) { display: none; }
+html.has-place-card .main-scroll { --main-scroll-pad-top: 4px; }
+html.has-place-card .collection-distribution-strip { padding-top: 8px; }
+
+.view-map .atlas-icon[aria-pressed="true"] { color: var(--accent-text, var(--accent-dim)); background: var(--accent-soft); }
+.view-map .atlas-pop { left: auto; right: -4px; top: calc(100% + 12px); }
+/* The way back and "Nothing matches" at the lower left, only while needed. */
+html.has-place-card .atlas-top { top: auto; bottom: calc(16px + var(--under, 0px)); left: 16px; right: auto; }
+/* The map's own controls are the map's, and a gig's map has none yet. */
+html.has-place-card .main-content:not(:has(> .atlas-host.is-atlas:not([hidden]))) :is(#viewMap, #viewPair, #viewEnd), .place-bar[data-mode=""] :is(#viewMap, #viewEnd) { display: none; }
+
+/* Info is a drawer at the right between the bars (right-slot.js), as Info · Gig: the top bar's ⓘ opens it and × closes it.
+   The map keeps the full width and frames what is picked clear of it (panelInset). Closed, nothing of it is left but, on a
+   table, the selection's count and actions, one card at the lower right (table-line.js). */
+html.has-place-card .app-container { position: relative; }
+html.has-place-card .app-container.has-panel { grid-template-columns: minmax(0, 1fr); }
+html.has-place-card .app-container > .right-slot { position: absolute; left: auto; z-index: 60; margin: 0; background: var(--bg-raised); }
+html.has-place-card .app-container > .right-slot:not(.is-collapsed) {
+    top: var(--bar-h); right: 0; bottom: 0; width: 360px; max-width: 100%; box-sizing: border-box; border-left: 1px solid var(--hairline-soft);
+    box-shadow: -8px 0 28px color-mix(in srgb, var(--overlay-soft) 55%, transparent); animation: info-drawer-in 0.18s ease-out;
+}
+@media (prefers-reduced-motion: reduce) { html.has-place-card .app-container > .right-slot { animation: none !important; } }
+html.has-place-card .app-container > .right-slot.is-collapsed {
+    top: auto; right: 16px; bottom: calc(16px + var(--sel-lift, 0px)); width: auto; max-width: calc(100% - 32px);
+    border: 1px solid var(--hairline-soft); border-radius: 14px; overflow: hidden; box-shadow: 0 6px 22px color-mix(in srgb, var(--overlay-soft) 55%, transparent);
+}
+html.has-place-card .right-slot .rs-line { display: block; flex: none; min-width: 0; }
+html.has-place-card .right-slot .rs-line[hidden] { display: none; }
+html.has-place-card .right-slot.is-collapsed .rs-line-part { height: auto; min-height: 44px; padding: 0 2px 0 14px; }
+html.has-place-card .right-slot.is-collapsed .rs-panes, html.has-place-card .right-slot:not(.is-collapsed) .rs-line-table { display: none; }
+html.has-place-card .app-container > .right-slot:not(.is-collapsed) .rs-handle { left: auto; right: 8px; top: 6px; width: 28px; height: 28px; border: 0; background: none; font-size: 18px; }
+html.has-place-card .app-container > .right-slot:not(.is-collapsed) .rs-tabs { padding-right: 44px; }
+/* The line ends where the open drawer begins, so the map's tools, Random and Night sky are never under it. */
+html.has-place-card .app-container:has(> .right-slot:not(.is-collapsed):not([hidden])) .place-line { padding-right: 376px; }
+/* A phone's ⓘ (the Mac has none). */
+.info-toggle[hidden] { display: none; }
+.info-toggle[aria-disabled="true"] { opacity: .4; }
+
+/* The current gig (working-strip.js) is a card at the lower left, opposite Info: over a map a small one, its
+   playlists in a few rows; elsewhere a low one along the foot, its playlists beside its name, with the page ending
+   above it. It leaves Info's drawer its place. */
+html.has-place-card .app-container > .working-strip {
+    position: absolute; left: 16px; bottom: 16px; z-index: 55; box-sizing: border-box; width: fit-content; max-width: min(344px, calc(100% - 408px));
+    border: 1px solid var(--hairline-soft); border-radius: 14px; overflow: hidden; background: var(--bg-raised);
+    box-shadow: 0 6px 22px color-mix(in srgb, var(--overlay-soft) 55%, transparent);
+}
+html.has-place-card .working-strip .ws-head { min-height: 44px; box-sizing: border-box; }
+html.has-place-card .app-container:not(:has(.atlas-host.is-atlas:not([hidden]))) > .working-strip:not([hidden]) { display: flex; flex-wrap: wrap; align-items: flex-start; max-width: calc(100% - 424px); }
+html.has-place-card .app-container:not(:has(.atlas-host.is-atlas:not([hidden]))) > .working-strip .ws-head { flex: none; max-width: 300px; }
+html.has-place-card .app-container:not(:has(.atlas-host.is-atlas:not([hidden]))) > .working-strip .ws-lanes { flex: 1 1 0; min-width: min(400px, 100%); box-sizing: border-box; padding: 8px; } /* under the name where the window is narrow */
+html.has-place-card .app-container:not(:has(.atlas-host.is-atlas:not([hidden]))) > .working-strip .ws-open { flex: 1 0 100%; box-sizing: border-box; }
+html.has-place-card .app-container:has(> .working-strip:not([hidden])) .main-content:not(:has(> .atlas-host.is-atlas:not([hidden]))) > .main-scroll { margin-bottom: calc(var(--strip-h, 0px) + 28px); }
+/* A gig's map: the card stands at the foot of its list of playlists. */
+html.has-place-card .app-container:has(> .main-content.is-gig-map) > .working-strip { max-width: 264px; }
+html.has-place-card .app-container:has(> .working-strip:not([hidden])) .main-content.is-gig-map > .main-scroll { padding-bottom: calc(var(--strip-h, 0px) + 32px); }
+html.has-place-card .app-container:has(> .working-strip:not([hidden])) .atlas-top { bottom: calc(var(--strip-h, 0px) + 24px + var(--under, 0px)); }
+body.atlas-full .app-container > .working-strip { display: none; }
+
+/* A page or a table makes room for Info: the open drawer narrows its scroller, so a wide table scrolls left of the
+   drawer and no column runs under it, and its foot leaves room for the selection's card, so the last row scrolls clear
+   of it. The map keeps its width (panelInset). */
+html.has-place-card .main-content > .main-scroll { padding-top: var(--main-scroll-pad-top); padding-bottom: max(84px, calc(var(--sel-h, 0px) + 28px)); }
+html.has-place-card .app-container:has(> .right-slot:not(.is-collapsed):not([hidden])) .main-content:not(:has(> .atlas-host.is-atlas:not([hidden]))) > .main-scroll { margin-right: 360px; }
+
+/* The table's selection (table-line.js): its count and actions are a card of their own while Info is closed; a selected row is a
+   light accent tint with a 3px accent edge at its left. */
+html.has-place-card .rs-line-table { gap: 10px; }
+html.has-place-card .rs-line-table > .selection-bar { display: flex; align-items: center; flex-wrap: nowrap; gap: 10px; min-height: 44px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+/* One row, as wide as it needs to be; in a window narrower than that the card grows taller by a row. */
+html.has-place-card .rs-line-table > .selection-bar .selection-bar-actions { flex: 0 1 auto; margin-left: 0; padding: 4px 0; }
+html.has-place-card .library-table-row.row-selected td,
+html.has-place-card .library-table-row.row-selected:hover td { background: color-mix(in srgb, var(--accent) 9%, transparent); color: inherit; }
+html.has-place-card .library-table-row.row-selected td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+html.has-place-card .library-table-row.row-selected td .muted, html.has-place-card .library-table-row.row-selected td .cell-sub { opacity: 1; color: var(--text-dim); }
+
+/* Narrow: the middle gives way first, then the names draw closer, then Search is its symbol until it has focus. */
+/* The names close up a little, so Search keeps the window's centre down to 1240px. */
+@media (max-width: 1439px) {
+    html.has-place-card .top-bar { grid-template-columns: minmax(0, 1fr) clamp(160px, 100vw - 1076px, 440px) minmax(0, 1fr); }
+    .place-nav a { padding: 0 8px; } .place-nav a[aria-current]::after { left: 8px; right: 8px; }
+}
+@media (max-width: 1240px) { html.has-place-card { --mid-w: 300px; } }
+@media (max-width: 1060px) { html.has-place-card :is(.top-bar, .local-player) { gap: 12px; } }
+@media (max-width: 900px) { html.has-place-card { --mid-w: 220px; } }
+@media (max-width: 1239px) {
+    html.has-place-card .top-bar { grid-template-columns: auto minmax(34px, 1fr) auto; }
+    html.has-place-card .top-bar > .search-container { justify-self: center; max-width: 300px; }
+}
+/* Beside Info the kind, Filter and the map's tools keep their room: the count waits for the width, then the tools close up. */
+@media (max-width: 1000px) {
+    html.has-place-card .app-container:has(> .right-slot:not(.is-collapsed):not([hidden])) .place-line > .view-subtitle { display: none; }
+    /* The filter's words and the trail get a row of their own under it. */
+    html.has-place-card .app-container:has(> .right-slot:not(.is-collapsed):not([hidden])) .place-line { flex-wrap: wrap; }
+    html.has-place-card .app-container:has(> .right-slot:not(.is-collapsed):not([hidden])) .place-line > .filter-line-host { order: 1; flex-basis: 100%; }
+}
+@media (max-width: 900px) {
+    html.has-place-card .app-container:has(> .right-slot:not(.is-collapsed):not([hidden])) .place-tools { gap: 6px; }
+    html.has-place-card .app-container:has(> .right-slot:not(.is-collapsed):not([hidden])) .place-tools :is(.atlas-strip, #viewPair) { gap: 0; }
+    html.has-place-card .app-container:has(> .right-slot:not(.is-collapsed):not([hidden])) .place-tools .atlas-chip { min-width: 26px; width: 26px; padding: 0; }
+}
+@media (max-width: 800px) {
+    html.has-place-card .top-bar > .search-container:not(:focus-within) { width: 34px; }
+    html.has-place-card .top-bar > .search-container:not(:focus-within) .search-input { padding: 0; color: transparent; cursor: pointer; }
+    html.has-place-card .top-bar > .search-container:not(:focus-within) .search-input::placeholder { color: transparent; }
+}
+
+/* ── The bar at the foot ── One line in the top's three columns: the cover, the title over the artist and the two marks;
+   the transport with Play on the window's centre; the time and the rest, ending in ⋯. Its top edge is the scrubber. */
+html.has-place-card .local-player-host { box-sizing: border-box; height: var(--foot-h); background: none; border-top: 0; }
+html.has-place-card .local-player { position: relative; height: 100%; }
+html.has-place-card .preview-strip { height: 100%; padding: 0 16px; gap: 16px; }
+/* 24px from the window's edge, as the rest of what is seen; the columns stay equal round Play. */
+html.has-place-card .local-player-track { gap: 10px; min-width: 0; margin-left: 8px; }
+html.has-place-card .local-player-art-wrap { flex: 0 0 36px; width: 36px; height: 36px; box-sizing: border-box; }
+html.has-place-card .local-player-copy { display: grid; flex: 0 1 auto; grid-template-columns: fit-content(100%) minmax(0, 1fr); font-size: 12.5px; line-height: 16px; color: var(--bar-dim); white-space: normal; }
+html.has-place-card .local-player-copy > * { justify-self: start; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.has-place-card .local-player-copy > .local-player-title { grid-column: 1 / -1; font-size: 13.5px; line-height: 17px; }
+html.has-place-card .local-player-artist::before { content: none; }
+html.has-place-card .local-player-copy:not(:has(.local-player-status:not(:empty), .local-player-source:not([hidden]))) .local-player-artist { grid-column: 1 / -1; }
+/* The album is Info's; what the queue plays from stands beside the artist, and a status takes its place. */
+html.has-place-card .local-player-album, html.has-place-card .local-player-copy:has(.local-player-status:not(:empty)) .local-player-source { display: none; }
+html.has-place-card .local-player-status:empty { display: none; }
+/* Two on each side of Play, all the same width. */
+html.has-place-card .local-player-transport { gap: 8px; height: auto; min-height: 0; }
+html.has-place-card .local-player-icon { width: 32px; height: 32px; padding: 7px; border-radius: 9px; flex: none; }
+html.has-place-card .local-player-transport .local-player-icon { padding: 5px; }
+html.has-place-card .local-player-toggle { width: 36px; height: 36px; padding: 7px; }
+html.has-place-card .local-player-mark { padding: 0; margin: 0; font-size: 17px; }
+html.has-place-card .local-player-mark + .local-player-mark { margin-left: -8px; }
+/* Tags shows only while the playing track has suggestions; else they are in ⋯ and under `t`. Its being there is the sign: no dot. */
+html.has-place-card .local-player-tags { margin-left: -8px; }
+html.has-place-card .local-player-tags:not(.has-dot) { display: none; }
+html.has-place-card .local-player-tags.has-dot::before { content: none; }
+/* The scrubber: a 3px line across the window on the bar's edge, in a 16px band centred on it that takes the press before
+   the table or the map behind. Its thumb comes with the pointer, a drag or the keyboard, whole at either end. */
+html.has-place-card .local-player .local-player-seek { top: -8px; height: 16px; background-size: 100% 3px; background-position: 0 6.5px; touch-action: none; }
+html.has-place-card .local-player .local-player-seek:is(:hover, :active, :focus-visible) { background-size: 100% 5px; background-position: 0 5.5px; }
+html.has-place-card .local-player .local-player-seek:not(:hover, :active, :focus-visible)::-webkit-slider-thumb { opacity: 0; }
+html.has-place-card .local-player .local-player-seek:not(:hover, :active, :focus-visible)::-moz-range-thumb { opacity: 0; }
+/* With the keyboard on it the thumb wears the ring: an outline would run the whole window. */
+html.has-place-card .local-player .local-player-seek:focus-visible { outline: none; }
+html.has-place-card .local-player .local-player-seek:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 1px var(--accent), 0 0 0 4px color-mix(in srgb, var(--text) 45%, transparent); }
+html.has-place-card .local-player .local-player-seek:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 1px var(--accent), 0 0 0 4px color-mix(in srgb, var(--text) 45%, transparent); }
+html.has-place-card .local-player .local-player-seek:disabled { cursor: default; }
+html.has-place-card .local-player .local-player-seek:disabled::-webkit-slider-thumb { opacity: 0; }
+html.has-place-card .local-player-time { margin-right: 6px; font-size: 12px; line-height: 16px; color: var(--bar-dim); }
+html.has-place-card .local-player-time.is-open-ended .local-player-of { display: none; }
+html.has-place-card .local-player-secondary { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+html.has-place-card .local-player-secondary > * { flex: none; margin-left: 0; }
+html.has-place-card .local-player-volume { margin: 0 6px 0 0; }
+html.has-place-card .local-player-volume input { width: 84px; }
+html.has-place-card .local-player-menu { display: inline-flex; padding: 7px; font-size: 16px; line-height: 1; }
+@media (max-width: 1000px) { html.has-place-card .local-player-volume { display: none; } }
+
+/* A map runs on under the bar at the foot, as under the top's: what stands at its foot keeps clear of the bar, and so
+   does its framing (phone.js `panelInset`). */
+html.has-place-card body:has(> .local-player-host:not([hidden])) .main-content:has(> .atlas-host.is-atlas:not([hidden])):not(.is-tune-page, .is-gig-map) { --under: var(--foot-h); margin-bottom: calc(-1 * var(--foot-h)); }
+html.has-place-card .main-content:not(.is-tune-page, .is-gig-map) > .atlas-host .atlas-shell { padding: 0; }
+html.has-place-card .atlas-status { bottom: calc(14px + var(--under, 0px)); }
+html.has-place-card .atlas-viz-bar { bottom: calc(14px + var(--under, 0px)); }
+
+/* Night sky on a table: the map's night ground (graph.css); the bars and cards keep the palette. */
+html.is-night-table.has-place-card :is(body, .main-content) { background: var(--night-bg, #16171b); }

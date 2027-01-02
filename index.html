@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en" data-viewer>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- The phone layout is decided once, as the page loads: phone.js's PHONE_QUERY (kept equal by web/test/phone.test.js). -->
+    <script>if (window.matchMedia && matchMedia('(max-width: 768px), (max-height: 500px) and (pointer: coarse)').matches) document.documentElement.classList.add('is-phone'); else document.documentElement.classList.add('has-place-card');</script>
+    <!-- An Android browser tab, not the installed app: main.css's safe areas. -->
+    <script>if (/Android/.test(navigator.userAgent) && !(window.matchMedia && matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('is-android-tab');</script>
+    <!-- The first screen wears the palette (skins.js saves a chosen one's colours; else the default's), before any module loads. A phone
+         opens on its ground and the mark alone (phone.css) until its first place is drawn (opening.js). -->
+    <script>{ const root = document.documentElement; let vars = { '--bg': '#e8ded5', '--bg-raised': '#f2ede8', '--text': '#254052', '--text-dim': '#59656d', '--text-faint': '#717b83', '--bg-hover': '#dad3cc', '--border': '#b9b8b6', '--accent': '#ff8e70' }; if (root.classList.contains('is-phone')) root.classList.add('is-opening'); try { const saved = JSON.parse(localStorage.getItem('umm.skinPaint')), ground = localStorage.getItem('umm.skinGround'); if (saved?.vars) { vars = saved.vars; root.classList.toggle('skin-dark', saved.dark === true); } else if (/^#[0-9a-f]{6}$/i.test(ground)) vars = { '--bg': ground }; } catch (_) {} for (const [k, v] of Object.entries(vars)) if (k.startsWith('--')) root.style.setProperty(k, v); }</script>
+    <title>Unified</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#e8ded5" />
+    <link rel="icon" href="assets/brand/unified-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="assets/brand/unified-icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="assets/brand/unified-touch-icon.png" />
+    <!-- A phone's opening mark (phone.css), ahead of the code. -->
+    <link rel="preload" as="image" type="image/svg+xml" href="assets/brand/unified-icon.svg" media="(max-width: 768px), (max-height: 500px) and (pointer: coarse)" fetchpriority="high" />
+    <link rel="stylesheet" href="styles/main.css" />
+    <link rel="stylesheet" href="styles/components.css" />
+    <link rel="stylesheet" href="styles/discover.css" />
+    <link rel="stylesheet" href="styles/graph.css" />
+    <link rel="stylesheet" href="styles/discover-panel.css" />
+    <link rel="stylesheet" href="styles/tag-editor.css" />
+    <link rel="stylesheet" href="styles/track-review.css" />
+    <link rel="stylesheet" href="styles/workspace.css" />
+    <link rel="stylesheet" href="styles/info-look.css" />
+    <link rel="stylesheet" href="styles/playlists.css" />
+    <link rel="stylesheet" href="styles/tool-list.css" />
+    <link rel="stylesheet" href="styles/import-wizard.css" />
+    <link rel="stylesheet" href="styles/symbols.css" />
+    <link rel="stylesheet" href="styles/place-card.css" />
+    <link rel="stylesheet" href="styles/phone.css" />
+  </head>
+  <body>
+    <div class="app-container">
+      <main class="main-content" id="mainContent">
+        <div class="main-header">
+          <!-- The Mac's top bar as it stays, so the first frame is today's: place-card.js wires these and fills in the place. A phone
+               has its own header and takes this one apart before it shows (opening.js). -->
+          <div class="place-bar">
+            <div class="place-card">
+              <div class="top-bar">
+                <div class="place-left">
+                  <button type="button" class="place-name" aria-label="Sections" title="Sections" aria-haspopup="menu" aria-expanded="false" aria-controls="placeMenu"><img class="app-mark" src="assets/brand/unified-icon.svg" alt="" /></button>
+                  <button type="button" class="nav-step nav-back is-empty" aria-label="Back" disabled><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                  <button type="button" class="nav-step nav-forward" aria-label="Forward" hidden></button>
+                  <div class="view-mode" id="viewMode"></div>
+                </div>
+                <div>
+                  <h1 class="view-title" id="viewTitle">Collection</h1>
+                </div>
+                <div class="search-container">
+                  <input type="text" class="search-input" placeholder="Search" aria-label="Search" id="searchInput" />
+                  <button type="button" class="listen-btn" data-listen aria-label="Listen" title="Listen (⌘⇧L)" aria-controls="listenSheet" aria-expanded="false" hidden>♪</button>
+                </div>
+                <div class="place-right">
+                  <button type="button" class="place-write" hidden></button>
+                  <div class="place-switch" id="viewSwitch"></div>
+                </div>
+              </div>
+              <div class="place-menu" id="placeMenu" role="menu" aria-label="Sections" hidden></div>
+            </div>
+            <div class="place-line">
+              <div class="atlas-pop-host view-kind" id="kindMenu" hidden></div>
+              <span class="place-context"></span>
+              <div class="place-controls" id="placeControls"></div>
+              <p class="view-subtitle" id="viewSubtitle"></p>
+              <div class="section-tabs" id="sectionTabs" role="tablist" aria-label="Section"></div>
+              <div class="filter-line-host" id="filterLine" hidden></div>
+              <div class="place-tools">
+                <div class="view-map" id="viewMap"></div>
+                <div class="place-pair"><div class="view-map" id="viewPair"></div><div class="view-map view-table" hidden></div></div>
+                <div class="view-map" id="viewEnd"></div>
+              </div>
+            </div>
+          </div>
+
+          <p class="desktop-only-notice" id="desktopOnlyNotice" role="note" hidden></p>
+          <div class="filter-band-host" id="filterBand" hidden></div>
+        </div>
+        <div class="main-scroll"><div id="contentArea"></div></div>
+        <div class="atlas-host" id="atlasHost" hidden></div>
+        <div class="viewer-foot"><p class="viewer-source"><span id="sourceLine"></span> · from Unified, a music library app · <a href="https://github.com/sarakc/music-explorer" target="_blank" rel="noopener">GitHub</a></p></div>
+      </main>
+    </div>
+    <div id="localPlayerHost" hidden></div>
+    <div class="modal" id="modal"><div class="modal-content" id="modalContent"></div></div>
+    <!-- modulepreload: written by scripts/module-preload.mjs -->
+    <link rel="modulepreload" href="js/viewer-start.js" />
+    <link rel="modulepreload" href="js/viewer-snapshot.js" />
+    <link rel="modulepreload" href="js/app.js" />
+    <link rel="modulepreload" href="js/viewer-api.js" />
+    <link rel="modulepreload" href="js/viewer-profile.js" />
+    <link rel="modulepreload" href="js/opening.js" />
+    <link rel="modulepreload" href="js/visitor-entry.js" />
+    <link rel="modulepreload" href="js/viewer-shards.js" />
+    <link rel="modulepreload" href="js/paste-link.js" />
+    <link rel="modulepreload" href="js/offline/offline.js" />
+    <link rel="modulepreload" href="js/offline/music.js" />
+    <link rel="modulepreload" href="js/site-links.js" />
+    <link rel="modulepreload" href="integration-manager.js" />
+    <link rel="modulepreload" href="js/filter-engine.js" />
+    <link rel="modulepreload" href="js/chart-renderer.js" />
+    <link rel="modulepreload" href="js/release-checker.js" />
+    <link rel="modulepreload" href="js/skins.js" />
+    <link rel="modulepreload" href="js/density.js" />
+    <link rel="modulepreload" href="js/detail-panel.js" />
+    <link rel="modulepreload" href="js/panel-release.js" />
+    <link rel="modulepreload" href="js/panel-outside.js" />
+    <link rel="modulepreload" href="js/panel-info.js" />
+    <link rel="modulepreload" href="js/undo-toast.js" />
+    <link rel="modulepreload" href="js/undo-steps.js" />
+    <link rel="modulepreload" href="js/favorite-marks.js" />
+    <link rel="modulepreload" href="js/enrichment.js" />
+    <link rel="modulepreload" href="js/crates.js" />
+    <link rel="modulepreload" href="js/playback-watch.js" />
+    <link rel="modulepreload" href="js/label-gap.js" />
+    <link rel="modulepreload" href="js/library-ownership.js" />
+    <link rel="modulepreload" href="js/arrivals.js" />
+    <link rel="modulepreload" href="js/gigs.js" />
+    <link rel="modulepreload" href="js/discogs-queue-client.js" />
+    <link rel="modulepreload" href="js/tag-editor.js" />
+    <link rel="modulepreload" href="js/track-review.js" />
+    <link rel="modulepreload" href="js/pending-tag-diffs.js" />
+    <link rel="modulepreload" href="js/durable-read-errors.js" />
+    <link rel="modulepreload" href="js/player.js" />
+    <link rel="modulepreload" href="js/play-queue-client.js" />
+    <link rel="modulepreload" href="js/stash.js" />
+    <link rel="modulepreload" href="js/play-history.js" />
+    <link rel="modulepreload" href="js/queue-panel.js" />
+    <link rel="modulepreload" href="js/queue-beside-info.js" />
+    <link rel="modulepreload" href="js/stale-guard.js" />
+    <link rel="modulepreload" href="js/go-list.js" />
+    <link rel="modulepreload" href="js/track-actions.js" />
+    <link rel="modulepreload" href="js/info-button.js" />
+    <link rel="modulepreload" href="js/right-slot.js" />
+    <link rel="modulepreload" href="js/gig-panel.js" />
+    <link rel="modulepreload" href="js/working-strip.js" />
+    <link rel="modulepreload" href="js/sound-check-status.js" />
+    <link rel="modulepreload" href="js/collection-columns.js" />
+    <link rel="modulepreload" href="js/listen.js" />
+    <link rel="modulepreload" href="js/collection-header.js" />
+    <link rel="modulepreload" href="js/after-press.js" />
+    <link rel="modulepreload" href="js/preview.js" />
+    <link rel="modulepreload" href="js/discover-panel.js" />
+    <link rel="modulepreload" href="js/graph-tabs.js" />
+    <link rel="modulepreload" href="js/html.js" />
+    <link rel="modulepreload" href="js/capabilities.js" />
+    <link rel="modulepreload" href="js/unplayable.js" />
+    <link rel="modulepreload" href="js/phone.js" />
+    <link rel="modulepreload" href="js/shift-drag.js" />
+    <link rel="modulepreload" href="js/now-playing.js" />
+    <link rel="modulepreload" href="js/route-ledger.js" />
+    <link rel="modulepreload" href="js/place-state.js" />
+    <link rel="modulepreload" href="js/player-links.js" />
+    <link rel="modulepreload" href="js/player-tags.js" />
+    <link rel="modulepreload" href="js/tab-bar.js" />
+    <link rel="modulepreload" href="js/boot-ahead.js" />
+    <link rel="modulepreload" href="js/phone-rows.js" />
+    <link rel="modulepreload" href="js/new-tracks.js" />
+    <link rel="modulepreload" href="js/sheet-back.js" />
+    <link rel="modulepreload" href="js/hover-hint.js" />
+    <link rel="modulepreload" href="js/graph/node-play.js" />
+    <link rel="modulepreload" href="js/app/mixin.js" />
+    <link rel="modulepreload" href="js/app/columns.js" />
+    <link rel="modulepreload" href="js/app/views.js" />
+    <link rel="modulepreload" href="js/app/pages.js" />
+    <link rel="modulepreload" href="js/app/routing.js" />
+    <link rel="modulepreload" href="js/app/tracks.js" />
+    <link rel="modulepreload" href="js/app/collection.js" />
+    <link rel="modulepreload" href="js/app/header.js" />
+    <link rel="modulepreload" href="js/app/modes.js" />
+    <link rel="modulepreload" href="js/app/discover.js" />
+    <link rel="modulepreload" href="js/app/search.js" />
+    <link rel="modulepreload" href="js/app/header-menus.js" />
+    <link rel="modulepreload" href="js/keys-dialog.js" />
+    <link rel="modulepreload" href="js/app/favorites.js" />
+    <link rel="modulepreload" href="js/app/saved-filters.js" />
+    <link rel="modulepreload" href="js/app/table.js" />
+    <link rel="modulepreload" href="js/app/table-events.js" />
+    <link rel="modulepreload" href="js/app/selection.js" />
+    <link rel="modulepreload" href="js/app/files-status.js" />
+    <link rel="modulepreload" href="js/app/tag-writes.js" />
+    <link rel="modulepreload" href="js/app/row-menu.js" />
+    <link rel="modulepreload" href="js/app/playback.js" />
+    <link rel="modulepreload" href="js/app/charts.js" />
+    <link rel="modulepreload" href="js/app/chart-drill.js" />
+    <link rel="modulepreload" href="js/explore/layers.js" />
+    <link rel="modulepreload" href="js/explore/view-settings.js" />
+    <link rel="modulepreload" href="js/graph/density.js" />
+    <link rel="modulepreload" href="js/app/distribution.js" />
+    <link rel="modulepreload" href="js/app/duplicates.js" />
+    <link rel="modulepreload" href="js/app/imports.js" />
+    <link rel="modulepreload" href="js/app/gig-actions.js" />
+    <link rel="modulepreload" href="js/credits-graph.js" />
+    <link rel="modulepreload" href="js/shortlist.js" />
+    <link rel="modulepreload" href="js/action-icons.js" />
+    <link rel="modulepreload" href="js/symbols.js" />
+    <link rel="modulepreload" href="js/dates.js" />
+    <link rel="modulepreload" href="js/offline/changes.js" />
+    <link rel="modulepreload" href="js/offline/changes-review.js" />
+    <link rel="modulepreload" href="js/db-client.js" />
+    <link rel="modulepreload" href="js/playback-device.js" />
+    <link rel="modulepreload" href="js/offline/music-store.js" />
+    <link rel="modulepreload" href="streaming-apis.js" />
+    <link rel="modulepreload" href="music-database.js" />
+    <link rel="modulepreload" href="js/library-organizer.js" />
+    <link rel="modulepreload" href="js/playlist-manager.js" />
+    <link rel="modulepreload" href="js/enhanced-metadata-extractor.js" />
+    <link rel="modulepreload" href="js/discogs-connector.js" />
+    <link rel="modulepreload" href="js/csv-importer.js" />
+    <link rel="modulepreload" href="js/bandcamp-import.js" />
+    <link rel="modulepreload" href="js/key-compat.js" />
+    <link rel="modulepreload" href="js/filter-rules.js" />
+    <link rel="modulepreload" href="js/added-window.js" />
+    <link rel="modulepreload" href="js/fold-text.js" />
+    <link rel="modulepreload" href="js/kept-for-rows.js" />
+    <link rel="modulepreload" href="js/credit-links.js" />
+    <link rel="modulepreload" href="js/chart-data.js" />
+    <link rel="modulepreload" href="js/menu-chip.js" />
+    <link rel="modulepreload" href="js/page-fade.js" />
+    <link rel="modulepreload" href="js/entity-relations.js" />
+    <link rel="modulepreload" href="js/discogs-section.js" />
+    <link rel="modulepreload" href="js/graph/reason-words.js" />
+    <link rel="modulepreload" href="js/graph/atlas-data.js" />
+    <link rel="modulepreload" href="js/shortlist-match.js" />
+    <link rel="modulepreload" href="js/discover-new.js" />
+    <link rel="modulepreload" href="js/link-words.js" />
+    <link rel="modulepreload" href="js/graph/walk-from.js" />
+    <link rel="modulepreload" href="js/entity-links.js" />
+    <link rel="modulepreload" href="js/router.js" />
+    <link rel="modulepreload" href="js/discover-from.js" />
+    <link rel="modulepreload" href="js/cover-art.js" />
+    <link rel="modulepreload" href="js/album-identity.js" />
+    <link rel="modulepreload" href="js/kind-glyph.js" />
+    <link rel="modulepreload" href="js/connections.js" />
+    <link rel="modulepreload" href="js/graph/outside-near.js" />
+    <link rel="modulepreload" href="js/comment-tags.js" />
+    <link rel="modulepreload" href="js/stash-action.js" />
+    <link rel="modulepreload" href="js/mapped-fields.js" />
+    <link rel="modulepreload" href="js/artist-credits.js" />
+    <link rel="modulepreload" href="js/entity-pictures.js" />
+    <link rel="modulepreload" href="js/facts-view.js" />
+    <link rel="modulepreload" href="js/info-items.js" />
+    <link rel="modulepreload" href="js/tags-control.js" />
+    <link rel="modulepreload" href="js/artist-albums.js" />
+    <link rel="modulepreload" href="js/release-order.js" />
+    <link rel="modulepreload" href="js/undo-list.js" />
+    <link rel="modulepreload" href="js/discogs-catalogue.js" />
+    <link rel="modulepreload" href="js/title-key.js" />
+    <link rel="modulepreload" href="js/release-ownership.js" />
+    <link rel="modulepreload" href="js/arrived.js" />
+    <link rel="modulepreload" href="js/fit-add.js" />
+    <link rel="modulepreload" href="js/tool-rules.js" />
+    <link rel="modulepreload" href="js/tools-nav.js" />
+    <link rel="modulepreload" href="js/mp3-only.js" />
+    <link rel="modulepreload" href="js/tag-write-step.js" />
+    <link rel="modulepreload" href="js/play-queue.js" />
+    <link rel="modulepreload" href="js/platform.js" />
+    <link rel="modulepreload" href="js/play-source.js" />
+    <link rel="modulepreload" href="js/playback-recovery.js" />
+    <link rel="modulepreload" href="js/queue-sources.js" />
+    <link rel="modulepreload" href="js/queue-source-data.js" />
+    <link rel="modulepreload" href="js/command-bar.js" />
+    <link rel="modulepreload" href="js/key-actions.js" />
+    <link rel="modulepreload" href="js/favorites-list.js" />
+    <link rel="modulepreload" href="js/header-profiles.js" />
+    <link rel="modulepreload" href="js/unified-playlists.js" />
+    <link rel="modulepreload" href="js/menu-keys.js" />
+    <link rel="modulepreload" href="js/current-gig.js" />
+    <link rel="modulepreload" href="js/track-drag.js" />
+    <link rel="modulepreload" href="js/track-order.js" />
+    <link rel="modulepreload" href="js/playlist-order.js" />
+    <link rel="modulepreload" href="js/gig-membership.js" />
+    <link rel="modulepreload" href="js/gig-follow.js" />
+    <link rel="modulepreload" href="js/gig-copy.js" />
+    <link rel="modulepreload" href="js/playlists-workspace.js" />
+    <link rel="modulepreload" href="js/playlist-row-menu.js" />
+    <link rel="modulepreload" href="js/title-press.js" />
+    <link rel="modulepreload" href="js/playlist-bulk.js" />
+    <link rel="modulepreload" href="js/suggested-tracks.js" />
+    <link rel="modulepreload" href="js/gig-fits.js" />
+    <link rel="modulepreload" href="js/facet-picker.js" />
+    <link rel="modulepreload" href="js/graph/in-view.js" />
+    <link rel="modulepreload" href="js/graph/atlas-view.js" />
+    <link rel="modulepreload" href="js/graph/outside.js" />
+    <link rel="modulepreload" href="js/sections.js" />
+    <link rel="modulepreload" href="js/modal-sheet.js" />
+    <link rel="modulepreload" href="js/info-over.js" />
+    <link rel="modulepreload" href="js/graph/atlas-options.js" />
+    <link rel="modulepreload" href="js/graph/atlas-lit.js" />
+    <link rel="modulepreload" href="js/entity-index.js" />
+    <link rel="modulepreload" href="js/app/genre-tokens.js" />
+    <link rel="modulepreload" href="js/charts-view.js" />
+    <link rel="modulepreload" href="js/index-view.js" />
+    <link rel="modulepreload" href="js/tool-list.js" />
+    <link rel="modulepreload" href="js/identity-tool.js" />
+    <link rel="modulepreload" href="js/favorites-page.js" />
+    <link rel="modulepreload" href="js/discover-table.js" />
+    <link rel="modulepreload" href="js/gig-view.js" />
+    <link rel="modulepreload" href="js/playlists-view.js" />
+    <link rel="modulepreload" href="js/add-to-playlist.js" />
+    <link rel="modulepreload" href="js/left-place.js" />
+    <link rel="modulepreload" href="js/object-page.js" />
+    <link rel="modulepreload" href="js/mode-switch.js" />
+    <link rel="modulepreload" href="js/first-run.js" />
+    <link rel="modulepreload" href="js/view-stage.js" />
+    <link rel="modulepreload" href="js/place-card.js" />
+    <link rel="modulepreload" href="js/app/table-order.js" />
+    <link rel="modulepreload" href="js/label-page.js" />
+    <link rel="modulepreload" href="js/artist-page.js" />
+    <link rel="modulepreload" href="js/tag-page.js" />
+    <link rel="modulepreload" href="js/album-page.js" />
+    <link rel="modulepreload" href="js/track-page.js" />
+    <link rel="modulepreload" href="js/settings.js" />
+    <link rel="modulepreload" href="js/storage.js" />
+    <link rel="modulepreload" href="js/similarity-tool.js" />
+    <link rel="modulepreload" href="js/inbox-card.js" />
+    <link rel="modulepreload" href="js/discover-switch.js" />
+    <link rel="modulepreload" href="js/phone-card.js" />
+    <link rel="modulepreload" href="js/table-moves.js" />
+    <link rel="modulepreload" href="js/table-line.js" />
+    <link rel="modulepreload" href="js/gig-map.js" />
+    <link rel="modulepreload" href="js/graph/show-menu.js" />
+    <link rel="modulepreload" href="js/left-out.js" />
+    <link rel="modulepreload" href="js/nav-back.js" />
+    <link rel="modulepreload" href="js/place-name.js" />
+    <link rel="modulepreload" href="js/page-info.js" />
+    <link rel="modulepreload" href="js/explore/discover-held.js" />
+    <link rel="modulepreload" href="js/favorites-filter.js" />
+    <link rel="modulepreload" href="js/around-scope.js" />
+    <link rel="modulepreload" href="js/explore/results.js" />
+    <link rel="modulepreload" href="js/explore/snapshot.js" />
+    <link rel="modulepreload" href="js/filter-builder.js" />
+    <link rel="modulepreload" href="js/band-popovers.js" />
+    <link rel="modulepreload" href="js/floating-band.js" />
+    <link rel="modulepreload" href="js/graph/cleared-selection.js" />
+    <link rel="modulepreload" href="js/filter-sheet.js" />
+    <link rel="modulepreload" href="js/graph-mirror.js" />
+    <link rel="modulepreload" href="js/index-select.js" />
+    <link rel="modulepreload" href="js/discover-pair.js" />
+    <link rel="modulepreload" href="js/explore/relations.js" />
+    <link rel="modulepreload" href="js/trail.js" />
+    <link rel="modulepreload" href="js/trail-play.js" />
+    <link rel="modulepreload" href="js/explore/discover-results.js" />
+    <link rel="modulepreload" href="js/search-draft.js" />
+    <link rel="modulepreload" href="js/track-groups.js" />
+    <link rel="modulepreload" href="js/favorite-ids.js" />
+    <link rel="modulepreload" href="js/batch-confirm.js" />
+    <link rel="modulepreload" href="js/virtual-rows.js" />
+    <link rel="modulepreload" href="js/table-playing.js" />
+    <link rel="modulepreload" href="js/row-double-click.js" />
+    <link rel="modulepreload" href="js/info-sheet.js" />
+    <link rel="modulepreload" href="js/info-line.js" />
+    <link rel="modulepreload" href="js/row-menu-list.js" />
+    <link rel="modulepreload" href="js/row-sheet.js" />
+    <link rel="modulepreload" href="js/action-menu.js" />
+    <link rel="modulepreload" href="js/fix-in-tools.js" />
+    <link rel="modulepreload" href="js/graph/subgraph.js" />
+    <link rel="modulepreload" href="js/app/backdrop.js" />
+    <link rel="modulepreload" href="js/workflow-words.js" />
+    <link rel="modulepreload" href="js/rekordbox-import.js" />
+    <link rel="modulepreload" href="js/sort-menu.js" />
+    <link rel="modulepreload" href="js/offline/gig-changes.js" />
+    <link rel="modulepreload" href="js/import/merge.js" />
+    <link rel="modulepreload" href="js/artist-names.js" />
+    <link rel="modulepreload" href="js/discogs-wait.js" />
+    <link rel="modulepreload" href="js/graph/atlas-geometry.js" />
+    <link rel="modulepreload" href="js/graph/atlas-config.js" />
+    <link rel="modulepreload" href="js/graph/atlas-gather.js" />
+    <link rel="modulepreload" href="js/graph/atlas-look.js" />
+    <link rel="modulepreload" href="js/bandcamp-diff.js" />
+    <link rel="modulepreload" href="js/entity-links-row.js" />
+    <link rel="modulepreload" href="js/graph/walk.js" />
+    <link rel="modulepreload" href="js/graph/connection-lines.js" />
+    <link rel="modulepreload" href="js/similarity/label-names.js" />
+    <link rel="modulepreload" href="js/cached-releases.js" />
+    <link rel="modulepreload" href="js/bpm-playlist.js" />
+    <link rel="modulepreload" href="js/graph/atlas-motion.js" />
+    <link rel="modulepreload" href="js/graph/framing.js" />
+    <link rel="modulepreload" href="js/graph/atlas-draw.js" />
+    <link rel="modulepreload" href="js/graph/atlas-gl.js" />
+    <link rel="modulepreload" href="js/graph/atlas-settle.js" />
+    <link rel="modulepreload" href="js/graph/atlas-spread.js" />
+    <link rel="modulepreload" href="js/graph/atlas-room.js" />
+    <link rel="modulepreload" href="js/graph/atlas-peek.js" />
+    <link rel="modulepreload" href="js/graph/atlas-tug.js" />
+    <link rel="modulepreload" href="js/graph/discover-layer.js" />
+    <link rel="modulepreload" href="js/graph/neighbourhood.js" />
+    <link rel="modulepreload" href="js/graph/link-hit.js" />
+    <link rel="modulepreload" href="js/graph/link-summary.js" />
+    <link rel="modulepreload" href="js/graph/atlas-visualizer.js" />
+    <link rel="modulepreload" href="js/graph/tuner.js" />
+    <link rel="modulepreload" href="js/graph/graph-shuffle.js" />
+    <link rel="modulepreload" href="js/graph/play-around.js" />
+    <link rel="modulepreload" href="js/graph/selection-bar.js" />
+    <link rel="modulepreload" href="js/graph/playing-mark.js" />
+    <link rel="modulepreload" href="js/graph/map-strip.js" />
+    <link rel="modulepreload" href="js/graph/map-settings.js" />
+    <link rel="modulepreload" href="js/graph/atlas-layers.js" />
+    <link rel="modulepreload" href="js/graph/recent-releases.js" />
+    <link rel="modulepreload" href="js/graph/favorite-emphasis.js" />
+    <link rel="modulepreload" href="js/link-rules.js" />
+    <link rel="modulepreload" href="js/playlist-bars.js" />
+    <link rel="modulepreload" href="js/charts.js" />
+    <link rel="modulepreload" href="js/tool-staging.js" />
+    <link rel="modulepreload" href="js/facet-options.js" />
+    <link rel="modulepreload" href="js/new-gig.js" />
+    <link rel="modulepreload" href="js/tempo-chart.js" />
+    <link rel="modulepreload" href="js/app/track-sort.js" />
+    <link rel="modulepreload" href="js/visitor/formats.js" />
+    <link rel="modulepreload" href="js/artist-gap.js" />
+    <link rel="modulepreload" href="js/album-gap.js" />
+    <link rel="modulepreload" href="js/dj-sets.js" />
+    <link rel="modulepreload" href="js/curation-backup.js" />
+    <link rel="modulepreload" href="js/release-sources-card.js" />
+    <link rel="modulepreload" href="js/setup-cards.js" />
+    <link rel="modulepreload" href="js/offline/offline-card.js" />
+    <link rel="modulepreload" href="js/new-word-card.js" />
+    <link rel="modulepreload" href="js/desktop-only.js" />
+    <link rel="modulepreload" href="js/similarity/origin.js" />
+    <link rel="modulepreload" href="js/gig-sync.js" />
+    <link rel="modulepreload" href="js/graph/overview-links.js" />
+    <link rel="modulepreload" href="js/graph/outline-room.js" />
+    <link rel="modulepreload" href="js/graph/atlas-thin.js" />
+    <link rel="modulepreload" href="js/graph/atlas-areas.js" />
+    <link rel="modulepreload" href="js/graph/link-config.js" />
+    <link rel="modulepreload" href="js/graph/atlas-trip.js" />
+    <link rel="modulepreload" href="js/graph/atlas-fx.js" />
+    <link rel="modulepreload" href="js/graph/tune-server.js" />
+    <link rel="modulepreload" href="js/similarity/layout-settings.js" />
+    <link rel="modulepreload" href="js/similarity/atlas-config.js" />
+    <link rel="modulepreload" href="js/similarity/config.js" />
+    <link rel="modulepreload" href="js/similarity/sha256.js" />
+    <!-- /modulepreload -->
+    <script type="module">
+      import { startViewer } from './js/viewer-start.js';
+      import { createSnapshotSource } from './js/viewer-snapshot.js';
+      // `?src=yours`: the visitor's own map, when one is stored; else the snapshot, with the sheet open.
+      const yours = new URLSearchParams(location.search).get('src') === 'yours';
+      const visitor = yours ? await (await import('./js/visitor/visitor-boot.js')).openVisitorSource().catch((error) => { console.error(error); return null; }) : null;
+      await startViewer({ win: window, source: visitor || createSnapshotSource('snapshot/'), visitor: Boolean(visitor), openSheet: yours && !visitor });
+    </script>
+  </body>
+</html>
